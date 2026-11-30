@@ -72,22 +72,6 @@
                     </div>
                 @endforelse
             </div>
-
-            {{-- Keterangan nomor card, hanya tampil & aktif di versi mobile (scroll ke samping) --}}
-            @if(count($slides) > 1)
-                <div class="ly-grid-nav" id="lyGridNav" role="tablist" aria-label="Pilih layanan">
-                    @foreach($slides as $slide)
-                        <button type="button"
-                                class="ly-grid-dot @if($loop->first) is-active @endif"
-                                data-index="{{ $loop->index }}"
-                                role="tab"
-                                aria-selected="{{ $loop->first ? 'true' : 'false' }}"
-                                aria-label="Layanan nomor {{ $loop->iteration }}: {{ $slide['title'] }}">
-                            {{ $loop->iteration }}
-                        </button>
-                    @endforeach
-                </div>
-            @endif
         </div>
     </section>
 
@@ -294,43 +278,27 @@
             text-align: center;
         }
 
-        /* Grid jadi baris yang bisa digeser ke kanan/kiri (1 card per layar, peek sedikit) */
+        /* Grid mobile: 1 kolom, tersusun ke bawah (scroll vertikal biasa) */
         .ly-grid {
-            display: flex;
-            flex-wrap: nowrap;
-            align-items: stretch;
-            gap: 16px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
             width: 100%;
-            max-width: none;
-            margin: 0 -18px;
-            padding: 4px 18px 10px;
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
-            overflow-x: auto;
-            overflow-y: hidden;
-            overscroll-behavior-x: contain;
-            scroll-snap-type: x mandatory;
-            scroll-behavior: smooth;
-            touch-action: pan-x;
-            -webkit-user-select: none;
-            user-select: none;
-            scrollbar-width: none;
         }
 
-        .ly-grid::-webkit-scrollbar { display: none; }
-
         .ly-card {
-            flex: 0 0 86%;
-            width: 86%;
+            width: 100%;
+            max-width: none;
             min-width: 0;
-            max-width: 360px;
             margin: 0;
             border-radius: 12px;
             box-sizing: border-box;
-            scroll-snap-align: center;
-            scroll-snap-stop: always;
         }
 
-        /* Gambar dipersingkat sedikit supaya card terasa lebih kecil/ringkas */
+        /* Gambar dipersingkat sedikit supaya card terasa lebih ringkas */
         .ly-card-img-wrapper {
             aspect-ratio: 16 / 10;
         }
@@ -349,59 +317,14 @@
             margin-bottom: 12px;
             overflow-wrap: anywhere;
             word-break: normal;
-            -webkit-line-clamp: 2;
+            -webkit-line-clamp: 3;
         }
 
         .ly-card-actions {
             padding-top: 12px;
         }
-
-        /* ===== Keterangan nomor card (indikator di bawah grid) ===== */
-        .ly-grid-nav {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin: 18px auto 0;
-            max-width: 100%;
-        }
-
-        /* Mode terang: lingkaran hitam, tulisan putih. Mode gelap: kebalikannya (diatur di blok dark mode). */
-        .ly-grid-dot {
-            flex: 0 0 auto;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            border: 1px solid #000000;
-            background: #000000;
-            color: #FFFFFF;
-            font-family: 'Google Sans Flex', 'Inter', system-ui, sans-serif;
-            font-size: 0.82rem;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0;
-            cursor: pointer;
-            opacity: 0.45;
-            transition: opacity 0.25s ease, transform 0.25s ease;
-        }
-
-        .ly-grid-dot:hover {
-            opacity: 0.7;
-        }
-
-        .ly-grid-dot.is-active {
-            opacity: 1;
-            transform: scale(1.1);
-        }
     }
 
-    /* Nomor indikator hanya untuk mobile; di layar lebar grid-nya grid biasa, jadi sembunyikan */
-    @media (min-width: 769px) {
-        .ly-grid-nav { display: none; }
-    }
     /* ===== POPUP DETAIL LAYANAN (modal dipindah ke <body> oleh JS, jadi variabel warna didefinisikan di sini) ===== */
     .ly-modal-overlay {
         position: fixed; inset: 0; z-index: 99999;
@@ -496,13 +419,6 @@
     html[data-theme="dark"] .ly-card-wa { color: #25D366; }
     html[data-theme="dark"] .ly-card-wa:hover { color: #128C7E; }
 
-    /* Dark mode: kebalikan dari light mode -> lingkaran putih, tulisan hitam */
-    html[data-theme="dark"] .ly-grid-dot {
-        background: #FFFFFF;
-        border-color: #FFFFFF;
-        color: #000000;
-    }
-
     /* Dark Mode Modal */
     html[data-theme="dark"] .ly-modal-close { background: rgba(15, 23, 42, 0.7); color: #F8FAFC; }
     html[data-theme="dark"] .ly-modal-close:hover { background: rgba(15, 23, 42, 0.9); }
@@ -517,7 +433,7 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
 
-        /* ===== 1. LOGIKA MODAL POPUP ===== */
+        /* ===== LOGIKA MODAL POPUP ===== */
         const modal = document.getElementById('serviceModal');
         document.body.appendChild(modal); // lepas dari induk agar popup selalu tampil di tengah layar
         const modalImg = document.getElementById('modalImage');
@@ -569,74 +485,6 @@
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
         });
-
-        /* ===== 2. KETERANGAN NOMOR CARD (sinkron dengan scroll kartu di mobile) ===== */
-        const lyGrid = document.getElementById('lyGrid');
-        const lyGridNav = document.getElementById('lyGridNav');
-
-        if (lyGrid && lyGridNav) {
-            const lyCards = Array.from(lyGrid.querySelectorAll('.ly-card'));
-            const lyDots = Array.from(lyGridNav.querySelectorAll('.ly-grid-dot'));
-
-            const setActiveDot = (index) => {
-                lyDots.forEach((dot) => {
-                    const isActive = Number(dot.dataset.index) === index;
-                    dot.classList.toggle('is-active', isActive);
-                    dot.setAttribute('aria-selected', isActive ? 'true' : 'false');
-                });
-            };
-
-            // Tap nomor -> geser ke kartu yang sesuai
-            lyDots.forEach((dot) => {
-                dot.addEventListener('click', () => {
-                    const idx = Number(dot.dataset.index);
-                    const target = lyCards[idx];
-                    if (!target) return;
-                    target.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-                    setActiveDot(idx);
-                });
-            });
-
-            // Geser kartu -> nomor yang aktif ikut berubah
-            if ('IntersectionObserver' in window) {
-                const observer = new IntersectionObserver((entries) => {
-                    let best = null;
-                    entries.forEach((entry) => {
-                        if (entry.isIntersecting && (!best || entry.intersectionRatio > best.intersectionRatio)) {
-                            best = entry;
-                        }
-                    });
-                    if (best) {
-                        setActiveDot(Number(best.target.dataset.index));
-                    }
-                }, {
-                    root: lyGrid,
-                    threshold: [0.5, 0.75, 1]
-                });
-
-                lyCards.forEach((card) => observer.observe(card));
-            } else {
-                // Fallback sederhana tanpa IntersectionObserver
-                let scrollTimeout;
-                lyGrid.addEventListener('scroll', () => {
-                    clearTimeout(scrollTimeout);
-                    scrollTimeout = setTimeout(() => {
-                        const gridCenter = lyGrid.scrollLeft + lyGrid.clientWidth / 2;
-                        let closest = 0;
-                        let closestDist = Infinity;
-                        lyCards.forEach((card, i) => {
-                            const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-                            const dist = Math.abs(cardCenter - gridCenter);
-                            if (dist < closestDist) {
-                                closestDist = dist;
-                                closest = i;
-                            }
-                        });
-                        setActiveDot(closest);
-                    }, 100);
-                }, { passive: true });
-            }
-        }
     });
 </script>
 @endpush
