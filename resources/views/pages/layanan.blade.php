@@ -131,7 +131,7 @@
     p { margin: 0; }
     a { text-decoration: none; }
 
-    .ly-inner { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+    .ly-inner { width: 100%; max-width: none; margin: 0 auto; padding: 0 var(--site-gutter, 5%); box-sizing: border-box; position: relative; z-index: 1; }
     .text-center { text-align: center; }
 
     /* ===== SERVICES GRID ===== */
@@ -156,13 +156,20 @@
     .ly-section-head h2 { font-size: clamp(1.8rem, 3.2vw, 2.4rem); font-weight: 800; letter-spacing: -0.01em; margin-bottom: 14px; text-align: center; }
     .ly-section-head p { font-family: 'Google Sans Flex', 'Poppins', sans-serif; font-size: 1rem; line-height: 1.7; color: var(--color-text-muted); text-align: center; }
 
-    .ly-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 28px; }
+    /* 3 card per baris; card ke-4 dst. otomatis turun ke baris di bawahnya */
+    .ly-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; width: 100%; box-sizing: border-box; }
+    .ly-card, .ly-card * { box-sizing: border-box; }
+    /* Tablet: 2 kolom (mobile 1 kolom diatur di blok max-width 768px di bawah) */
+    @media (min-width: 769px) and (max-width: 1024px) {
+        .ly-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
 
     /* ===== CARD: foto full-bleed, sudut sedikit lancip tapi tetap melengkung ===== */
     .ly-card {
         background: var(--color-surface);
         border: 1px solid var(--color-border);
         border-radius: 14px;
+        padding: 14px; /* jarak kiri-kanan-atas-bawah agar foto tidak mepet tepi card */
         overflow: hidden;
         display: flex; flex-direction: column;
         box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.08);
@@ -183,7 +190,7 @@
     }
 
     .ly-card-img-wrapper {
-        position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; cursor: pointer; background: var(--color-bg-light);
+        position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; cursor: pointer; background: var(--color-bg-light); border-radius: 10px;
     }
     .ly-card-img-wrapper img {
         width: 100%; height: 100%; object-fit: cover; display: block;
@@ -191,7 +198,7 @@
     }
     .ly-card:hover .ly-card-img-wrapper img { transform: scale(1.06); }
 
-    .ly-card-content { display: flex; flex-direction: column; flex: 1; padding: 22px; }
+    .ly-card-content { display: flex; flex-direction: column; flex: 1; padding: 18px 8px 8px; }
 
     /* Judul & deskripsi diberi jarak ekstra dari atas agar posisinya sedikit turun di dalam card */
     .ly-card-content h3 {
@@ -240,7 +247,7 @@
             width: 100%;
             max-width: none;
             margin: 0;
-            padding: 0 18px;
+            padding: 0 var(--site-gutter, 5%);
             box-sizing: border-box;
         }
 
@@ -295,16 +302,18 @@
             min-width: 0;
             margin: 0;
             border-radius: 12px;
+            padding: 10px;
             box-sizing: border-box;
         }
 
         /* Gambar dipersingkat sedikit supaya card terasa lebih ringkas */
         .ly-card-img-wrapper {
             aspect-ratio: 16 / 10;
+            border-radius: 8px;
         }
 
         .ly-card-content {
-            padding: 14px;
+            padding: 12px 6px 6px;
             min-width: 0;
         }
 
@@ -427,6 +436,61 @@
 </style>
 {{-- Warna kustom dari Admin > Pengaturan Halaman > Layanan (kosong bila belum diatur / masih bawaan) --}}
 <style>{!! $pageSetting->css() !!}</style>
+
+<style>
+    /* ===== PENYERAGAMAN UKURAN CARD LAYANAN ===== */
+    .ly-grid {
+        grid-auto-rows: 1fr;
+        align-items: stretch;
+    }
+
+    .ly-grid > .ly-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 420px;
+    }
+
+    .ly-grid > .ly-card .ly-card-img-wrapper {
+        flex: 0 0 190px;
+        height: 190px;
+        aspect-ratio: auto;
+    }
+
+    .ly-grid > .ly-card .ly-card-content {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    .ly-grid > .ly-card .ly-card-content h3 {
+        min-height: 2.7em;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+    }
+
+    .ly-grid > .ly-card .ly-card-desc {
+        min-height: 4.8em;
+        max-height: 4.8em;
+        -webkit-line-clamp: 3;
+    }
+
+    .ly-grid > .ly-card .ly-card-actions {
+        margin-top: auto;
+    }
+
+    @media (max-width: 768px) {
+        .ly-grid > .ly-card {
+            min-height: 390px;
+        }
+
+        .ly-grid > .ly-card .ly-card-img-wrapper {
+            flex-basis: 180px;
+            height: 180px;
+        }
+    }
+</style>
 @endpush
 
 @push('scripts')

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\Admin\ClientExcelController;
@@ -24,6 +25,9 @@ Route::get('/layanan', function () {
     return view('pages.layanan', compact('services'));
 })->name('layanan');
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
+Route::post('/contact/whatsapp', [ContactController::class, 'send'])
+    ->middleware('throttle:3,10')
+    ->name('contact.whatsapp');
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{blog:slug}', [BlogController::class, 'show'])->name('blog.show');
 

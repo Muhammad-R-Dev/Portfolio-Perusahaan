@@ -17,7 +17,7 @@
   --muted: #6B736E; --text: #1C2421; --text-soft: rgba(28, 36, 33, 0.72);
   /* Jarak kiri & kanan halaman: dipakai hero, Tentang Kami, dan FAQ agar tepinya sejajar.
      5vw = sama dengan jarak logo di navbar; minimal 24px. Ubah di sini untuk mengatur semuanya sekaligus. */
-  --side-gap: max(24px, 5vw);
+  --side-gap: 5vw;
   --font-sans: 'Google Sans Flex', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
@@ -27,7 +27,7 @@ h1, h2, h3, h4, h5, h6 { font-family: var(--font-sans); letter-spacing: -0.01em;
 button, input, textarea, select { font-family: var(--font-sans); }
 
 /* ===== LAYOUT & PENAHAN KONTEN (BIAR RATA TENGAH & SIMETRIS) ===== */
-.container-global { width: 100%; max-width: 1140px; margin: 0 auto; }
+.container-global { width: 100%; max-width: none; margin: 0 auto; }
 
 /* ===== ANIMASI REVEAL (MUNCUL HALUS) ===== */
 .reveal { opacity: 0; transform: translateY(38px); transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); will-change: opacity, transform; }
@@ -48,8 +48,35 @@ main.hero-bg { position: relative; width: 100%; height: clamp(440px, 78vh, 720px
 .hero-bg__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; z-index: 1; }
 main.hero-bg .hero-gradient { z-index: 2; height: 70%; position: absolute; width: 100%; bottom: 0; left: 0; background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.28) 45%, rgba(0, 0, 0, 0.62) 100%); pointer-events: none; }
 main.hero-bg .text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 9; width: 100%; padding: 0 1rem; text-align: center; text-transform: uppercase; color: #FEFEFE; pointer-events: auto; }
+main.hero-bg .text h1,
+main.hero-bg .text h2 {
+  opacity: 0;
+  transform: translate3d(0, 58px, 0);
+  filter: blur(9px);
+  will-change: transform, opacity, filter;
+}
 main.hero-bg .text h1 { font-weight: 800; font-size: clamp(2.8rem, 7vw, 6.4rem); line-height: 0.95; letter-spacing: -0.01em; margin: 0; }
 main.hero-bg .text h2 { font-weight: 300; font-size: clamp(2.1rem, 5.2vw, 4.8rem); line-height: 1; margin-top: 0.15em; letter-spacing: 0.02em; }
+main.hero-bg .text.hero-text-ready h1,
+main.hero-bg .text.hero-text-ready h2 {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  filter: blur(0);
+  transition:
+    opacity 1.05s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1.15s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 1.05s ease;
+}
+main.hero-bg .text.hero-text-ready h2 { transition-delay: 0.16s; }
+@media (prefers-reduced-motion: reduce) {
+  main.hero-bg .text h1,
+  main.hero-bg .text h2 {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+}
 .scroll-hint { position: absolute; z-index: 998; bottom: 1rem; right: 1.5rem; color: rgba(255, 255, 255, 0.75); font-size: 0.7rem; letter-spacing: 0.05em; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
 .scroll-hint i { animation: bounce 1.8s infinite; }
 @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
@@ -221,7 +248,7 @@ html[data-theme="dark"] .faq-answer p { color: rgba(232, 238, 240, 0.68); }
 <section class="tentang-kami-cloneable">
   <!-- .container-global DIHAPUS KHUSUS DI SINI AGAR FULL-WIDTH -->
   <div class="tentang-kami-top">
-    <span class="eyebrow reveal">Selamat Datang di </span>
+   <br><br>
   </div>
   <div data-tabs="wrapper" class="tab-layout">
     <!-- Deskripsi / Teks Tampil Pertama di Layar HP -->
@@ -260,7 +287,7 @@ html[data-theme="dark"] .faq-answer p { color: rgba(232, 238, 240, 0.68); }
   <div class="container-global">
     <div class="faq-layout">
       <div class="faq-text">
-        <span class="faq-eyebrow reveal">FAQ</span>
+        <br><br>
         @include('partials.page-style', ['ps' => $ps])
         <h3 class="reveal reveal-delay-1">{{ $ps->titleText() }}</h3>
         <p class="section-subtitle reveal reveal-delay-2 faq-desc">
@@ -342,9 +369,32 @@ html[data-theme="dark"] .faq-answer p { color: rgba(232, 238, 240, 0.68); }
     }
   }
 
-  if (typeof gsap !== "undefined") {
-    gsap.from(".hero-bg .text h1", { y: 60, opacity: 0, duration: 1.2, ease: "power3.out" });
-    gsap.from(".hero-bg .text h2", { y: -40, opacity: 0, duration: 1.2, delay: 0.2, ease: "power3.out" });
+  // Animasi teks Hero akan diputar ulang setiap kali section masuk viewport,
+  // baik saat pengguna scroll ke bawah maupun kembali scroll ke atas.
+  const heroText = document.querySelector(".hero-bg .text");
+  if (heroText) {
+    if ("IntersectionObserver" in window) {
+      const heroTextObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            // Beri jeda satu frame agar transisi dari posisi awal terbaca browser.
+            requestAnimationFrame(() => {
+              heroText.classList.add("hero-text-ready");
+            });
+          } else {
+            // Saat hero keluar dari layar, reset supaya animasi bisa diputar ulang.
+            heroText.classList.remove("hero-text-ready");
+          }
+        });
+      }, {
+        threshold: 0.25
+      });
+
+      heroTextObserver.observe(heroText);
+    } else {
+      // Fallback untuk browser lama.
+      heroText.classList.add("hero-text-ready");
+    }
   }
 
   // 2. Efek Partikel Tentang Kami (Houdini)

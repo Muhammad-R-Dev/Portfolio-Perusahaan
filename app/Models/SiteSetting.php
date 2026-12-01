@@ -23,12 +23,17 @@ class SiteSetting extends Model
         // Social links
         'social_instagram', 'social_linkedin', 'social_github',
         'social_twitter', 'social_facebook', 'social_youtube',
+        'social_links',
         // Page-level (kept for backward compat)
         'page', 'title', 'description', 'caption', 'bg_image',
         'light_bg', 'light_title', 'light_desc', 'light_canvas',
         'dark_bg', 'dark_title', 'dark_desc', 'dark_canvas',
         // Login Background
         'login_bg',
+    ];
+
+    protected $casts = [
+        'social_links' => 'array',
     ];
 
     /**
@@ -213,15 +218,43 @@ class SiteSetting extends Model
     public function socialLinks(array $order = []): array
     {
         $map = [
-            'instagram' => ['label' => 'Instagram', 'icon' => 'bxl-instagram'],
-            'linkedin'  => ['label' => 'LinkedIn',  'icon' => 'bxl-linkedin'],
-            'github'    => ['label' => 'GitHub',    'icon' => 'bxl-github'],
-            'twitter'   => ['label' => 'Twitter',   'icon' => 'bxl-twitter'],
-            'facebook'  => ['label' => 'Facebook',  'icon' => 'bxl-facebook'],
-            'youtube'   => ['label' => 'YouTube',   'icon' => 'bxl-youtube'],
+            'instagram' => ['label' => 'Instagram',   'icon' => 'bxl-instagram'],
+            'linkedin'  => ['label' => 'LinkedIn',    'icon' => 'bxl-linkedin'],
+            'github'    => ['label' => 'GitHub',      'icon' => 'bxl-github'],
+            'twitter'   => ['label' => 'Twitter / X', 'icon' => 'bxl-twitter'],
+            'facebook'  => ['label' => 'Facebook',    'icon' => 'bxl-facebook'],
+            'youtube'   => ['label' => 'YouTube',     'icon' => 'bxl-youtube'],
+            'tiktok'    => ['label' => 'TikTok',      'icon' => 'bxl-tiktok'],
+            'whatsapp'  => ['label' => 'WhatsApp',    'icon' => 'bxl-whatsapp'],
+            'telegram'  => ['label' => 'Telegram',    'icon' => 'bxl-telegram'],
+            'pinterest' => ['label' => 'Pinterest',   'icon' => 'bxl-pinterest'],
+            'link'      => ['label' => 'Link',        'icon' => 'bx-link'],
         ];
 
-        $platforms = $order ?: array_keys($map);
+        // Format baru: daftar link (boleh banyak link untuk platform yang sama), urutan sesuai admin.
+        $stored = $this->social_links;
+        if (is_string($stored)) {
+            $stored = json_decode($stored, true);
+        }
+        if (is_array($stored) && count($stored)) {
+            $links = [];
+            foreach ($stored as $item) {
+                $url = trim((string) (is_array($item) ? ($item['url'] ?? '') : $item));
+                if ($url === '') {
+                    continue;
+                }
+                $key = is_array($item) ? ($item['platform'] ?? 'link') : 'link';
+                if (! isset($map[$key])) {
+                    $key = 'link';
+                }
+                $links[] = array_merge(['key' => $key, 'url' => $url], $map[$key]);
+            }
+
+            return $links;
+        }
+
+        // Fallback: kolom lama (satu link per platform)
+        $platforms = $order ?: ['instagram', 'linkedin', 'github', 'twitter', 'facebook', 'youtube'];
         $links     = [];
 
         foreach ($platforms as $key) {

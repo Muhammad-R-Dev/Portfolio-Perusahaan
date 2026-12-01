@@ -41,12 +41,10 @@ class PageSettingController extends Controller
             'remove_welcome_image' => ['nullable', 'boolean'],
             'bg_image.beranda'          => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
             'bg_image.blog'             => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
-            'bg_image.about'            => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
             'bg_image.about_desc'       => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
             'bg_image.login'            => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
             'remove_bg_image.beranda'   => ['nullable', 'boolean'],
             'remove_bg_image.blog'      => ['nullable', 'boolean'],
-            'remove_bg_image.about'     => ['nullable', 'boolean'],
             'remove_bg_image.about_desc' => ['nullable', 'boolean'],
             'remove_bg_image.login'     => ['nullable', 'boolean'],
         ];
@@ -76,9 +74,6 @@ class PageSettingController extends Controller
             'bg_image.blog.image'            => 'Background Blog harus berupa gambar.',
             'bg_image.blog.mimes'            => 'Format background Blog harus JPG, PNG, atau WEBP.',
             'bg_image.blog.max'              => 'Ukuran background Blog maksimal 3MB.',
-            'bg_image.about.image'           => 'Background About harus berupa gambar.',
-            'bg_image.about.mimes'           => 'Format background About harus JPG, PNG, atau WEBP.',
-            'bg_image.about.max'             => 'Ukuran background About maksimal 3MB.',
             'bg_image.about_desc.image'      => 'Background Deskripsi harus berupa gambar.',
             'bg_image.about_desc.mimes'      => 'Format background Deskripsi harus JPG, PNG, atau WEBP.',
             'bg_image.about_desc.max'        => 'Ukuran background Deskripsi maksimal 3MB.',
@@ -131,8 +126,8 @@ class PageSettingController extends Controller
 
             $ps = PageSetting::updateOrCreate(['page' => $key], $row);
 
-            // Gambar background (khusus Beranda, Blog, About, & Login)
-            if (in_array($key, ['beranda', 'blog', 'about', 'login'], true)) {
+            // Gambar background (Beranda, Blog, dan Login; hero About sudah tidak digunakan)
+            if (in_array($key, ['beranda', 'blog', 'login'], true)) {
                 $this->saveBackground($request, $ps, $key);
             }
         }
@@ -141,8 +136,15 @@ class PageSettingController extends Controller
         $psAboutDesc = PageSetting::firstOrNew(['page' => 'about_desc']);
         $this->saveBackground($request, $psAboutDesc, 'about_desc');
 
+        // Pertahankan tab yang sedang dibuka setelah proses simpan.
+        $activePage = $request->input('active_page');
+        if (! is_string($activePage) || ! array_key_exists($activePage, $defaults)) {
+            $activePage = array_key_first($defaults);
+        }
+
         return redirect()
             ->route('admin.setting.pages')
+            ->with('active_page', $activePage)
             ->with('success', 'Pengaturan halaman berhasil disimpan.');
     }
 

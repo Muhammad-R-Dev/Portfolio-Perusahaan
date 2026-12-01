@@ -1370,6 +1370,12 @@
 @endpush
 
 @section('content')
+			@php
+				// Urutkan dari yang terlama: blog baru ada di paling bawah dan mendapat nomor berikutnya
+				// (jika controller sudah memakai oldest()/orderBy('id','asc'), baris ini tidak mengubah apa pun)
+				$blogs = $blogs->sortBy('id')->values();
+			@endphp
+
 			<div class="head-title">
 				<div class="left">
 					<h1>Kelola Blog</h1>

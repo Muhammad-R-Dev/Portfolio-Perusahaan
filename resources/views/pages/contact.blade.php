@@ -35,6 +35,13 @@
     $contactSocials = $siteSetting
         ? $siteSetting->socialLinks(['facebook', 'twitter', 'linkedin', 'instagram', 'youtube', 'github'])
         : [];
+
+    // Token anti-spam dibuat oleh server dan disimpan dalam session pengunjung.
+    $contactFormToken = \Illuminate\Support\Str::random(64);
+    session([
+        'contact_form_token' => $contactFormToken,
+        'contact_form_started_at' => now()->timestamp,
+    ]);
 @endphp
 <div class="contact-page">
 
@@ -69,8 +76,16 @@
                     <div class="envelope" id="contactEnvelope">
                         <div class="back paper"></div>
                         <div class="content">
-                            <form action="#" method="POST" class="contact-form" id="contactForm">
+                            <form action="{{ route('contact.whatsapp') }}" method="POST" class="contact-form" id="contactForm">
                                 @csrf
+                                <input type="hidden" name="_contact_token" value="{{ $contactFormToken }}">
+
+                                {{-- Honeypot: disembunyikan dari manusia, bot otomatis sering mengisinya. --}}
+                                <div class="contact-honeypot" aria-hidden="true">
+                                    <label for="contact_website">Jangan isi kolom ini</label>
+                                    <input type="text" id="contact_website" name="website" tabindex="-1" autocomplete="off">
+                                </div>
+
                                 <div class="top-wrapper">
                                     <div class="input">
                                         <label for="name">Nama lengkap</label>
@@ -87,7 +102,16 @@
                                         <textarea id="message" name="message" rows="5" placeholder="Tulis pesan Anda di sini..." required></textarea>
                                     </div>
                                     <div class="submit">
+                                        @if(config('contact.turnstile.enabled'))
+                                            <div class="contact-turnstile">
+                                                <div class="cf-turnstile"
+                                                     data-sitekey="{{ config('contact.turnstile.site_key') }}"
+                                                     data-action="contact"
+                                                     data-theme="light"></div>
+                                            </div>
+                                        @endif
                                         <button type="submit" class="submit-card">Kirim Pesan <i class="fa-solid fa-paper-plane"></i></button>
+                                        <p class="contact-form-status" id="contactFormStatus" role="status" aria-live="polite"></p>
                                     </div>
                                 </div>
                             </form>
@@ -190,7 +214,7 @@
         --line: #DDE1E6;
         --soft: #EDEEF0;
         --accent: #094356;
-        --gutter: clamp(20px, 6vw, 110px); /* jarak isi dari tepi layar; card & pita abu-abu tetap full lebar */
+        --gutter: 5%; /* jarak isi dari tepi layar; card & pita abu-abu tetap full lebar */
 
         font-family: 'Google Sans Flex', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
         color: var(--ink);
@@ -204,7 +228,7 @@
 
     .contact-inner {
         width: 100%;
-        max-width: 1280px;
+        max-width: none;
         margin: 0 auto;
     }
 
@@ -437,6 +461,24 @@
         z-index: -1;
     }
     .envelope .contact-form .input { padding-bottom: 1em; }
+    /* Honeypot tetap ada di DOM agar bot dapat mendeteksinya, tetapi tidak terlihat pengguna. */
+    .contact-honeypot {
+        position: absolute !important;
+        left: -10000px !important;
+        top: auto !important;
+        width: 1px !important;
+        height: 1px !important;
+        overflow: hidden !important;
+    }
+    .contact-turnstile { margin: 0 0 12px; max-width: 100%; overflow: hidden; }
+    .contact-form-status {
+        min-height: 1.25em;
+        margin: 10px 0 0;
+        color: #ffd6d6;
+        font-size: 0.75em;
+        line-height: 1.45;
+    }
+    .contact-form-status:empty { display: none; }
     .envelope .contact-form label {
         display: block;
         padding-bottom: 0.4em;
@@ -671,6 +713,11 @@
     .s-instagram { background: linear-gradient(45deg, #F09433 0%, #E6683C 25%, #DC2743 50%, #CC2366 75%, #BC1888 100%); }
     .s-youtube   { background-color: #FF0000; }
     .s-github    { background-color: #24292E; }
+    .s-tiktok    { background-color: #000000; }
+    .s-whatsapp  { background-color: #25D366; }
+    .s-telegram  { background-color: #2CA5E0; }
+    .s-pinterest { background-color: #E60023; }
+    .s-link      { background-color: #64748B; }
     .social-sidebar .social-toggle { background: #094356; font-size: 0.8rem; }
     #socialOpen {
         position: fixed;
@@ -739,6 +786,9 @@
 @endpush
 
 @push('scripts')
+@if(config('contact.turnstile.enabled'))
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+@endif
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         // ===== Sidebar sosial media (buka/tutup) =====
@@ -763,99 +813,159 @@
             socialOpen.addEventListener('click', function (e) { e.preventDefault(); openSocialSidebar(); });
         }
 
-        // ===== Form amplop -> WhatsApp =====
+        // ===== Form Contact -> Laravel Anti-Spam -> WhatsApp =====
         const envelope = document.getElementById('contactEnvelope');
         const form = document.getElementById('contactForm');
         const overlay = document.getElementById('successPopupOverlay');
         const closeBtn = document.getElementById('successPopupClose');
         const waFallback = document.getElementById('waFallback');
+        const statusBox = document.getElementById('contactFormStatus');
         const submitBtn = form ? form.querySelector('.submit-card') : null;
-
-        // Nomor WhatsApp tujuan (format internasional tanpa "+", spasi, atau tanda hubung)
-        const WHATSAPP_NUMBER = @json($waNumber);
-
-        // Total durasi animasi amplop menutup (delay 1.25s + durasi 0.5s = 1.75s)
         const ENVELOPE_ANIMATION_MS = 1800;
+        let currentFormToken = form && form.elements['_contact_token']
+            ? form.elements['_contact_token'].value
+            : '';
 
-        function buildWhatsAppMessage(name, address, message) {
-            return [
-                'Halo Tim *PT Astabrata Teknologi*,',
-                '',
-                'Saya ingin menyampaikan pesan melalui formulir kontak di website Anda, dengan rincian sebagai berikut:',
-                '',
-                '*Nama Lengkap :* ' + name,
-                '*Alamat :* ' + address,
-                '',
-                '*Isi Pesan :*',
-                message,
-                '',
-                'Mohon tanggapan dan informasi lebih lanjut dari tim Bapak/Ibu. Terima kasih atas perhatiannya.',
-                '',
-                'Salam hormat,',
-                name
-            ].join('\n');
+        function setContactStatus(message) {
+            if (statusBox) statusBox.textContent = message || '';
         }
 
         function showPopup() {
+            if (!overlay) return;
             overlay.classList.add('active');
             if (closeBtn) closeBtn.focus();
         }
 
         function resetContactCard() {
+            if (!form || !envelope || !overlay) return;
             overlay.classList.remove('active');
             envelope.classList.remove('active');
             envelope.style.height = '';
             form.reset();
+
+            // Pertahankan token baru yang telah diterbitkan server setelah pengiriman berhasil.
+            if (form.elements['_contact_token'] && currentFormToken) {
+                form.elements['_contact_token'].value = currentFormToken;
+            }
+            if (waFallback) {
+                waFallback.hidden = true;
+                waFallback.href = '#';
+            }
+            setContactStatus('');
             if (submitBtn) submitBtn.disabled = false;
+            if (window.turnstile && typeof window.turnstile.reset === 'function') {
+                window.turnstile.reset();
+            }
+        }
+
+        function startEnvelopeAnimation() {
+            envelope.classList.add('measuring');
+            envelope.style.height = envelope.scrollHeight + 'px';
+            void envelope.offsetHeight;
+            envelope.classList.remove('measuring');
+
+            const backPaper = envelope.querySelector('.paper.back');
+            const closedHeight = backPaper ? backPaper.offsetHeight : envelope.scrollHeight;
+
+            requestAnimationFrame(function () {
+                envelope.classList.add('active');
+                envelope.style.height = closedHeight + 'px';
+            });
         }
 
         if (envelope && form && overlay) {
-            form.addEventListener('submit', function (e) {
+            form.addEventListener('submit', async function (e) {
                 e.preventDefault();
 
                 if (!form.checkValidity()) {
                     form.reportValidity();
                     return;
                 }
-                if (envelope.classList.contains('active')) return;
-                if (submitBtn) submitBtn.disabled = true;
+                if (envelope.classList.contains('active') || (submitBtn && submitBtn.disabled)) return;
 
-                // Simpan data sebelum form direset
-                const name = form.elements['name'].value.trim();
-                const waUrl = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' +
-                    encodeURIComponent(buildWhatsAppMessage(name, form.elements['address'].value.trim(), form.elements['message'].value.trim()));
-
-                // 1) Kunci tinggi amplop saat form masih terbuka (titik awal animasi)
-                envelope.classList.add('measuring');
-                envelope.style.height = envelope.scrollHeight + 'px';
-                void envelope.offsetHeight;
-                envelope.classList.remove('measuring');
-
-                // 2) Tinggi amplop tertutup = tinggi kertas amplop (paper.back)
-                const backPaper = envelope.querySelector('.paper.back');
-                const closedHeight = backPaper ? backPaper.offsetHeight : envelope.scrollHeight;
-
-                // 3) Jalankan animasi menutup
-                requestAnimationFrame(function () {
-                    envelope.classList.add('active');
-                    envelope.style.height = closedHeight + 'px';
-                });
-
-                // 4) Tunggu animasi amplop selesai menutup, baru buka WhatsApp + tampilkan popup
-                setTimeout(function () {
-                    const waWindow = window.open(waUrl, '_blank');
+                // Buka tab kosong saat masih berada dalam klik pengguna agar tidak diblokir browser.
+                let waWindow = null;
+                try {
+                    waWindow = window.open('about:blank', '_blank');
                     if (waWindow) waWindow.opener = null;
-                    // Jika browser memblokir tab baru, tampilkan tautan manual di popup
-                    if (waFallback) {
-                        waFallback.href = waUrl;
-                        waFallback.hidden = !!waWindow;
+                } catch (error) {
+                    waWindow = null;
+                }
+
+                if (submitBtn) submitBtn.disabled = true;
+                setContactStatus('Memeriksa keamanan dan menyiapkan WhatsApp...');
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        body: new FormData(form),
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        credentials: 'same-origin'
+                    });
+
+                    const result = await response.json().catch(function () { return {}; });
+
+                    if (!response.ok) {
+                        if (response.status === 429) {
+                            throw new Error('Terlalu banyak percobaan. Silakan coba kembali sekitar 10 menit lagi.');
+                        }
+                        if (response.status === 419) {
+                            throw new Error('Sesi formulir sudah kedaluwarsa. Muat ulang halaman Contact lalu coba kembali.');
+                        }
+                        const validationError = result.errors
+                            ? Object.values(result.errors).flat()[0]
+                            : null;
+                        throw new Error(validationError || result.message || 'Pesan belum dapat diproses. Silakan periksa isian Anda.');
                     }
-                    showPopup();
-                }, ENVELOPE_ANIMATION_MS);
+
+                    if (!result.whatsapp_url || !/^https:\/\/wa\.me\//i.test(result.whatsapp_url)) {
+                        throw new Error('Tautan WhatsApp tidak valid. Silakan coba kembali.');
+                    }
+
+                    if (result.next_token) {
+                        currentFormToken = result.next_token;
+                    }
+
+                    setContactStatus('Pemeriksaan berhasil. Mengalihkan ke WhatsApp...');
+                    startEnvelopeAnimation();
+
+                    window.setTimeout(function () {
+                        let opened = false;
+                        if (waWindow && !waWindow.closed) {
+                            try {
+                                waWindow.location.replace(result.whatsapp_url);
+                                waWindow.opener = null;
+                                opened = true;
+                            } catch (error) {
+                                try { waWindow.close(); } catch (closeError) {}
+                            }
+                        }
+
+                        if (waFallback) {
+                            waFallback.href = result.whatsapp_url;
+                            waFallback.hidden = opened;
+                        }
+                        showPopup();
+                    }, ENVELOPE_ANIMATION_MS);
+                } catch (error) {
+                    if (waWindow && !waWindow.closed) {
+                        try { waWindow.close(); } catch (closeError) {}
+                    }
+                    setContactStatus(error.message || 'Terjadi kesalahan. Silakan coba kembali.');
+                    if (submitBtn) submitBtn.disabled = false;
+                    if (window.turnstile && typeof window.turnstile.reset === 'function') {
+                        window.turnstile.reset();
+                    }
+                }
             });
 
             if (closeBtn) closeBtn.addEventListener('click', resetContactCard);
-            overlay.addEventListener('click', function (e) { if (e.target === overlay) resetContactCard(); });
+            overlay.addEventListener('click', function (e) {
+                if (e.target === overlay) resetContactCard();
+            });
             document.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape' && overlay.classList.contains('active')) resetContactCard();
             });

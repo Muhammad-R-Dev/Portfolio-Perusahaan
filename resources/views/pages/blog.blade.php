@@ -445,7 +445,7 @@
     .count-filter-dropdown li.active, .category-filter-dropdown li.active { background: #000000; color: #FFFFFF; }
 
     @media (min-width: 641px) {
-        .page-header-inner { width: 90%; max-width: 960px; min-width: 0; }
+        .page-header-inner { width: 90%; max-width: none; min-width: 0; }
         .header-search-row { max-width: none; gap: 12px; }
         .header-search-bar { height: auto; padding: 0; gap: 12px; background: transparent; border: none; border-radius: 0; box-shadow: none; }
         .header-search-bar:focus-within { background: transparent; box-shadow: none; }
@@ -512,8 +512,8 @@
 
         .content-area { 
             padding-top: 48px !important;
-            padding-left: 20px !important; 
-            padding-right: 20px !important; 
+            padding-left: var(--site-gutter, 5%) !important; 
+            padding-right: var(--site-gutter, 5%) !important; 
             padding-bottom: 70px; 
             box-sizing: border-box; 
         }
@@ -556,7 +556,7 @@
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 22px;
-        max-width: 1080px;
+        max-width: none;
         margin: 0 auto;
     }
 
@@ -666,7 +666,7 @@
     .project-card .badge::after { content: ''; position: absolute; left: 0; top: 100%; width: 0; height: 0; border-style: solid; border-width: 8px 8px 0 0; border-color: #7a0000 transparent transparent transparent; }
 
     /* ===== Pagination ===== */
-    .blog-pagination { display: none; justify-content: center; align-items: center; gap: 7px; margin: 32px auto 0; max-width: 1200px; flex-wrap: wrap; }
+    .blog-pagination { display: none; justify-content: center; align-items: center; gap: 7px; margin: 32px auto 0; max-width: none; flex-wrap: wrap; }
     .blog-pagination.show { display: flex; }
     .blog-pagination button { width: 38px; height: 38px; padding: 0; border: 1px solid rgba(0, 0, 0, 0.1); border-radius: 10px; background: #FFFFFF; color: var(--text); font-family: var(--font-body); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
     .blog-pagination button:hover:not(:disabled) { border-color: rgba(9, 67, 86, 0.35); background: var(--cream); }
@@ -769,6 +769,62 @@
     html[data-theme="dark"] .blog-pagination button { background: #182036; border-color: rgba(255, 255, 255, 0.14); color: #e8eef0; }
     html[data-theme="dark"] .blog-pagination button:hover:not(:disabled) { background: #1f2a44; border-color: rgba(143, 208, 191, 0.5); }
     html[data-theme="dark"] .blog-pagination button.active { background: #0d6f86; border-color: #0d6f86; color: #FFFFFF; }
+
+
+    /* ===== PENYERAGAMAN UKURAN CARD ARTIKEL ===== */
+    .projects-container {
+        grid-auto-rows: 1fr;
+        align-items: stretch;
+    }
+
+    .projects-container > .project-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 410px;
+    }
+
+    .projects-container > .project-card .card-photo {
+        flex: 0 0 210px;
+        height: 210px;
+        aspect-ratio: auto;
+    }
+
+    .projects-container > .project-card .card-content,
+    .projects-container > .project-card .card-text-content {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    .projects-container > .project-card .card-text-content h3 {
+        min-height: 2.76em;
+        -webkit-line-clamp: 2;
+    }
+
+    .projects-container > .project-card .card-text-content p {
+        min-height: 2.9em;
+        -webkit-line-clamp: 2;
+    }
+
+    .projects-container > .project-card .card-footer {
+        margin-top: auto;
+    }
+
+    @media (max-width: 768px) {
+        .projects-container {
+            grid-auto-rows: 1fr;
+        }
+
+        .projects-container > .project-card {
+            min-height: 390px;
+        }
+
+        .projects-container > .project-card .card-photo {
+            flex-basis: 180px;
+            height: 180px;
+        }
+    }
+
 </style>
 @endpush
 

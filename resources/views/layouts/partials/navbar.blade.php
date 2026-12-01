@@ -24,6 +24,8 @@
 @endphp
 <style>
     :root {
+        /* Jarak kiri-kanan yang SAMA untuk navbar, konten, dan footer */
+        --site-gutter: 5%;
         --nav-bg: {{ $__navColor('light', 'bg', '#094356') }};
         --nav-text: {{ $__navColor('light', 'title', '#ffffff') }};
         /* Warna untuk penanda menu aktif (Active State) */
@@ -127,8 +129,7 @@
 
     .header {
       z-index: 2001;
-      padding: 20px 5% 20px 5%;
-      padding-right: 28px; 
+      padding: 20px var(--site-gutter, 5%);
       position: fixed;
       top: 0;
       left: 0;
@@ -147,8 +148,7 @@
         -webkit-backdrop-filter: none !important;
         border-bottom: 1px solid rgba(255, 255, 255, 0.35);
         box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.12);
-        padding: 12px 5%;
-        padding-right: 28px;
+        padding: 12px var(--site-gutter, 5%);
     }
 
     .header.menu-open {
@@ -194,7 +194,8 @@
       height: 100%;
       margin-left: auto;
       position: relative;
-      overflow: auto;
+      overflow: visible;
+      will-change: transform;
       box-sizing: border-box;
     }
 
@@ -218,75 +219,20 @@
       padding: 0 1em; /* Jarak agar kotak kaca tidak nabrak tepi */
     }
 
+    /* Panel sidebar: satu warna solid (tanpa glass / transparan) */
     .bg-panel {
       z-index: 0;
-      background-color: var(--color-neutral-300, #e0e0e0);
+      background-color: #ffffff;
       border-top-left-radius: 1.25em;
       border-bottom-left-radius: 1.25em;
       position: absolute;
       inset: 0%;
+      box-shadow: -12px 0 40px rgba(15, 23, 42, 0.16);
     }
-
-    .bg-panel.first { background-color: var(--nav-bg); }
-    .bg-panel.second { background-color: var(--color-neutral-100, #ffffff); }
-
-    /* ===== LAYER KE-3: CLEAR GLASS (seperti gambar referensi) ===== */
-    .bg-panel--sky {
-      border-top-left-radius: 1.75em;
-      border-bottom-left-radius: 1.75em;
-      /* isi kaca bening + gradasi pantulan */
-      background: linear-gradient(135deg,
-          rgba(255, 255, 255, 0.42) 0%,
-          rgba(255, 255, 255, 0.14) 45%,
-          rgba(255, 255, 255, 0.26) 100%);
-      backdrop-filter: blur(18px) saturate(170%);
-      -webkit-backdrop-filter: blur(18px) saturate(170%);
-      box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.35),
-        inset 0 0 24px rgba(255, 255, 255, 0.28),
-        -10px 0 40px rgba(0, 0, 0, 0.18);
+    html[data-theme="dark"] .bg-panel {
+      background-color: #121a2b;
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.5);
     }
-
-    /* garis tepi putih bercahaya (terang di pojok kiri-atas & kanan-bawah) */
-    .bg-panel--sky::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      padding: 2px;
-      background: linear-gradient(135deg,
-          rgba(255, 255, 255, 1) 0%,
-          rgba(255, 255, 255, 0.15) 35%,
-          rgba(255, 255, 255, 0.1) 65%,
-          rgba(255, 255, 255, 0.85) 100%);
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.9));
-      pointer-events: none;
-    }
-
-    /* kilau cahaya di pojok kiri-atas */
-    .bg-panel--sky::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: radial-gradient(120% 60% at 0% 0%, rgba(255, 255, 255, 0.35), transparent 60%);
-      pointer-events: none;
-    }
-
-    html[data-theme="dark"] .bg-panel--sky {
-      background: linear-gradient(135deg,
-          rgba(255, 255, 255, 0.14) 0%,
-          rgba(255, 255, 255, 0.04) 45%,
-          rgba(255, 255, 255, 0.09) 100%);
-      box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-        inset 0 0 24px rgba(255, 255, 255, 0.08),
-        -10px 0 40px rgba(0, 0, 0, 0.45);
-    }
-    html[data-theme="dark"] .bg-panel--sky::before { opacity: 0.7; }
 
     .menu-list {
       flex-flow: column;
@@ -315,7 +261,8 @@
       color: inherit;
       box-sizing: border-box;
       border-radius: 16px;
-      transition: all 0.4s ease;
+      /* hanya warna latar; transform/opacity dipegang GSAP agar tidak saling bentrok */
+      transition: background-color 0.3s ease;
     }
 
     .menu-link-heading {
@@ -325,7 +272,7 @@
       font-size: 5.625em;
       font-weight: 700;
       line-height: .75;
-      transition: transform .55s cubic-bezier(.65, .05, 0, 1), color 0.3s ease;
+      transition: transform .5s cubic-bezier(.22, 1, .36, 1), color 0.3s ease;
       position: relative;
       text-shadow: 0px 1em 0px var(--color-neutral-200, #cccccc);
       margin: 0;
@@ -352,20 +299,13 @@
       color: #8fd0bf;
     }
 
-    /* ===== GLASSMORPHISM PADA ITEM MENU AKTIF ===== */
+    /* ===== ITEM MENU AKTIF: warna solid lembut ===== */
     .menu-link.active {
-        /* Kaca bening dengan pantulan cahaya putih */
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.12) 100%);
-        /* Garis tepi putih bercahaya (inset shadow agar tinggi layout tidak berubah) */
-        box-shadow:
-            inset 0 0 0 1.5px rgba(255, 255, 255, 0.85),
-            inset 0 0 18px rgba(255, 255, 255, 0.35),
-            0 0 14px rgba(255, 255, 255, 0.35);
+        background: color-mix(in srgb, var(--nav-bg) 9%, #ffffff);
     }
-    
     html[data-theme="dark"] .menu-link.active {
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%);
-        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+        background: #d4d8de; /* abu-abu keputihan, beda dari hover yang putih murni */
+        box-shadow: none;
     }
 
     /* Hilangkan background solid bawaan hover JIKA item sedang aktif */
@@ -379,40 +319,32 @@
         text-shadow: 0px 1em 0px var(--nav-active); 
     }
     html[data-theme="dark"] .menu-link.active .menu-link-heading {
-        color: var(--nav-active);
-        text-shadow: 0px 1em 0px var(--nav-active);
+        color: #131313;
+        text-shadow: 0px 1em 0px #131313;
     }
 
     .menu-link.active .eyebrow {
         color: var(--nav-active);
     }
+    html[data-theme="dark"] .menu-link.active .eyebrow {
+        color: #131313;
+    }
 
     .menu-link-bg {
       z-index: 0;
-      /* warna ikut pengaturan admin (Settings > Header & Footer) */
-      background: linear-gradient(135deg,
-          color-mix(in srgb, var(--nav-bg) 82%, transparent) 0%,
-          color-mix(in srgb, var(--nav-bg) 55%, transparent) 100%);
-      box-shadow:
-        inset 0 0 0 1.5px rgba(255, 255, 255, 0.55),
-        inset 0 0 18px rgba(255, 255, 255, 0.18);
+      background: var(--nav-bg); /* solid, ikut pengaturan admin */
       transform-origin: 50% 100%;
-      transform-style: preserve-3d;
-      transition: transform .55s cubic-bezier(.65, .05, 0, 1);
+      transition: transform .5s cubic-bezier(.22, 1, .36, 1);
       position: absolute;
       inset: 0%;
       transform: scale3d(1, 0, 1);
       border-radius: 16px;
     }
 
-    /* Kotak hover mode gelap: kaca tipis hijau-teal dengan tepi putih bercahaya */
+    /* Mode gelap: latar hover putih (teks berubah hitam saat hover/dipilih) */
     html[data-theme="dark"] .menu-link-bg {
-      background: linear-gradient(135deg,
-          color-mix(in srgb, var(--nav-bg) 70%, transparent) 0%,
-          color-mix(in srgb, var(--nav-bg) 35%, transparent) 100%);
-      box-shadow:
-        inset 0 0 0 1.5px rgba(255, 255, 255, 0.4),
-        inset 0 0 18px rgba(255, 255, 255, 0.15);
+      background: #ffffff;
+      box-shadow: none;
     }
 
     .p-small { font-size: .875em; font-family: Arial, Helvetica, sans-serif; margin: 0; color: #131313; }
@@ -477,9 +409,10 @@
       }
 
       .menu-link:hover .menu-link-heading { text-shadow: 0px 1em 0px #ffffff; }
-      html[data-theme="dark"] .menu-link:hover .menu-link-heading { text-shadow: 0px 1em 0px #ffffff; }
+      html[data-theme="dark"] .menu-link:hover .menu-link-heading { text-shadow: 0px 1em 0px #131313; }
       
       .menu-link:hover .eyebrow { color: #ffffff; }
+      html[data-theme="dark"] .menu-link:hover .eyebrow { color: #131313; }
 
       .menu-link:hover .menu-link-bg { transform: scale(1, 1); }
 
@@ -488,7 +421,7 @@
           text-shadow: 0px 1em 0px var(--nav-active);
       }
       html[data-theme="dark"] .menu-link.active:hover .menu-link-heading {
-          text-shadow: 0px 1em 0px var(--nav-active);
+          text-shadow: 0px 1em 0px #131313;
       }
 
       .text-link::after {
@@ -502,7 +435,6 @@
 
     /* ------- Responsive Styles ------- */
     @media screen and (max-width: 768px) {
-      .header, .header.scrolled { padding-right: 18px; }
       .nav { --menu-padding: 1em; }
       .nav-logo-row { grid-column-gap: 2.5em; grid-row-gap: 2.5em; width: auto; }
       .nav-row__right { grid-column-gap: 0rem; grid-row-gap: 0rem; }
@@ -675,9 +607,7 @@
   <div data-menu-toggle="" class="overlay"></div>
   <nav class="menu">
     <div class="menu-bg">
-      <div class="bg-panel first"></div>
-      <div class="bg-panel second"></div>
-      <div class="bg-panel bg-panel--sky"></div>
+      <div class="bg-panel"></div>
     </div>
     <div class="menu-inner">
       <ul class="menu-list">
@@ -736,12 +666,8 @@
             let state = navWrap.getAttribute("data-nav");
             let overlay = navWrap.querySelector(".overlay");
             let menu = navWrap.querySelector(".menu");
-            let bgPanels = navWrap.querySelectorAll(".bg-panel");
-            // Panel solid (teal & putih) disembunyikan setelah animasi masuk supaya panel kaca terlihat bening
-            let solidPanels = navWrap.querySelectorAll(".bg-panel.first, .bg-panel.second");
             let menuToggles = document.querySelectorAll("[data-menu-toggle]");
             let menuLinks = navWrap.querySelectorAll(".menu-link");
-            let fadeTargets = navWrap.querySelectorAll("[data-menu-fade]");
             let menuButton = document.querySelector(".menu-button");
             let menuButtonTexts = menuButton.querySelectorAll("p");
             let navHeader = document.getElementById("navHeader");
@@ -758,14 +684,10 @@
 
                 tl.clear()
                 .set(navWrap, { display: "block" })
-                .set(menu, { xPercent: 0 }, "<")
-                .set(solidPanels, { autoAlpha: 1 }, "<")
-                .fromTo(menuButtonTexts, { yPercent: 0 }, { yPercent: -100, stagger: 0.2 })
-                .fromTo(overlay, { autoAlpha: 0 }, { autoAlpha: 1 }, "<")
-                .fromTo(bgPanels, { xPercent: 101 }, { xPercent: 0, stagger: 0.12, duration: 0.575 }, "<")
-                .fromTo(menuLinks, { yPercent: 140, rotate: 10 }, { yPercent: 0, rotate: 0, stagger: 0.05 }, "<+=0.35")
-                .fromTo(fadeTargets, { autoAlpha: 0, yPercent: 50 }, { autoAlpha: 1, yPercent: 0, stagger: 0.04 }, "<+=0.2")
-                .to(solidPanels, { autoAlpha: 0, duration: 0.3 }, 0.9);
+                .to(menuButtonTexts, { yPercent: -100, duration: 0.35, ease: "power2.out", stagger: 0.04 })
+                .fromTo(overlay, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: "power1.out" }, "<")
+                .fromTo(menu, { xPercent: 100 }, { xPercent: 0, duration: 0.55, ease: "power3.out", force3D: true }, "<")
+                .fromTo(menuLinks, { yPercent: 110 }, { yPercent: 0, duration: 0.6, ease: "power3.out", stagger: 0.05, force3D: true }, "<+=0.12");
             };
 
             const closeNav = () => {
@@ -777,9 +699,9 @@
                 menuButton.setAttribute('aria-label', 'Buka menu');
 
                 tl.clear()
-                .to(overlay, { autoAlpha: 0 })
-                .to(menu, { xPercent: 120 }, "<")
-                .to(menuButtonTexts, { yPercent: 0 }, "<")
+                .to(menu, { xPercent: 100, duration: 0.45, ease: "power2.inOut", force3D: true })
+                .to(overlay, { autoAlpha: 0, duration: 0.4, ease: "power1.inOut" }, "<")
+                .to(menuButtonTexts, { yPercent: 0, duration: 0.35, ease: "power2.inOut" }, "<")
                 .set(navWrap, { display: "none" });
             };
 

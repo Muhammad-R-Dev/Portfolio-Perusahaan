@@ -20,6 +20,16 @@ class ContactSettingController extends Controller
         'github'    => ['github.com'],
     ];
 
+    /** Platform tambahan (hanya untuk deteksi ikon di daftar social_links, bukan kolom DB sendiri). */
+    private const EXTRA_DOMAINS = [
+        'tiktok'   => ['tiktok.com'],
+        'whatsapp' => ['wa.me', 'whatsapp.com'],
+        'telegram' => ['t.me', 'telegram.me', 'telegram.org'],
+        'pinterest' => ['pinterest.com', 'pin.it'],
+    ];
+
+    private const MAX_SOCIAL = 10;
+
     public function edit()
     {
         $setting = SiteSetting::current();
@@ -30,6 +40,16 @@ class ContactSettingController extends Controller
     public function update(Request $request)
     {
         $input = $request->all();
+
+        // Sosial media: daftar link (boleh platform sama). Kolom lama diisi link pertama tiap platform.
+        if ($request->has('social_links')) {
+            $links = $this->parseSocialLinks((string) $request->input('social_links'));
+            $input['social_links'] = $links;
+            foreach (array_keys(self::SOCIAL_DOMAINS) as $key) {
+                $first = collect($links)->firstWhere('platform', $key);
+                $input['social_' . $key] = $first['url'] ?? '';
+            }
+        }
 
         // Link boleh diketik tanpa https:// -> ditambahkan otomatis
         $urlFields = ['map_link'];
@@ -52,6 +72,14 @@ class ContactSettingController extends Controller
         $input['wa_number'] = preg_replace('/^(62|0)+/', '', preg_replace('/\D/', '', (string) ($input['wa_number'] ?? '')));
 
         $rules = [
+            'social_links'            => ['nullable', 'array', 'max:' . self::MAX_SOCIAL],
+            'social_links.*.platform' => ['nullable', 'string', 'max:20'],
+            'social_links.*.url'      => ['required', 'string', 'max:500', function ($attr, $value, $fail) {
+                $host = $this->httpHost($value);
+                if (!$host || !str_contains($host, '.')) {
+                    $fail('Salah satu link sosial media tidak valid.');
+                }
+            }],
             'wa_number'    => ['nullable', 'digits_between:8,15'],
             'email'        => ['nullable', 'string', 'email', 'max:255'],
             'address_name' => ['nullable', 'string', 'max:255'],
@@ -90,6 +118,45 @@ class ContactSettingController extends Controller
         return redirect()
             ->route('admin.setting.contact')
             ->with('success', 'Pengaturan kontak & lokasi berhasil disimpan.');
+    }
+
+    /** Ubah JSON dari form menjadi [['platform' => ..., 'url' => ...], ...] (tanpa duplikat persis). */
+    private function parseSocialLinks(string $json): array
+    {
+        $arr = json_decode($json, true);
+        if (!is_array($arr)) {
+            return [];
+        }
+
+        $out = [];
+        foreach ($arr as $item) {
+            $url = trim((string) (is_array($item) ? ($item['url'] ?? '') : $item));
+            if ($url === '') {
+                continue;
+            }
+            if (!preg_match('#^[a-z][a-z0-9+.-]*://#i', $url)) {
+                $url = 'https://' . $url;
+            }
+            $out[$url] = ['platform' => $this->detectPlatform($url), 'url' => $url];
+        }
+
+        return array_values($out);
+    }
+
+    private function detectPlatform(string $url): string
+    {
+        $host = $this->httpHost($url);
+        if ($host) {
+            foreach (array_merge(self::SOCIAL_DOMAINS, self::EXTRA_DOMAINS) as $key => $domains) {
+                foreach ($domains as $d) {
+                    if ($host === $d || str_ends_with($host, '.' . $d)) {
+                        return $key;
+                    }
+                }
+            }
+        }
+
+        return 'link';
     }
 
     /** Ikuti redirect link pendek Google Maps sampai ketemu link lengkapnya. Gagal -> link asli. */

@@ -4,43 +4,9 @@
 
 @section('content')
 @php
-    $aboutBgUrl = \App\Models\PageSetting::for('about')->bgUrl();
     $aboutDescBgUrl = \App\Models\PageSetting::for('about_desc')->bgUrl();
 @endphp
 <div class="page-wrapper">
-    <section class="hero" id="home" aria-label="Hero">
-      <div class="hero__wrapper">
-        <div class="hero__row" @if($aboutBgUrl) style="--hero-bg: url('{{ $aboutBgUrl }}')" @endif>
-
-          <div class="hero__stage">
-            <!-- Video background utama -->
-            <video id="next-video" class="hero__next-video" loop muted playsinline preload="auto"></video>
-            <video id="bg-video" class="hero__bg" autoplay muted playsinline loop preload="auto"></video>
-          </div>
-
-          <!-- Preview video di tengah, tetap dipertahankan -->
-          <div class="hero__mini">
-            <div class="hero__mini-inner" id="mini-click" title="Watch next">
-              <video id="current-video" class="hero__mini-video" loop muted playsinline preload="auto"></video>
-            </div>
-          </div>
-
-          <div class="hero__container">
-            <div class="hero__content" id="video-frame">
-              <div class="hero__copy">
-            <h2 class="hero__label hero__label--top">Astabrata</h2>
-            <p class="hero__tech">TEKNOLOGI</p>
-          </div>
-        </div>
-          </div><!-- /.hero__container -->
-        </div><!-- /.hero__row -->
-
-        <!-- Layer ke-2 (hitam): di luar .hero__row supaya tidak ikut terpotong,
-             jadi kelihatan di area yang ter-crop saat scroll -->
-        <h2 class="hero__label hero__label--inside">Astabrata</h2>
-        <p class="hero__tech hero__tech--inside">TEKNOLOGI</p>
-      </div><!-- /.hero__wrapper -->
-    </section>
 
     <section class="zn-about" id="about-content">
         <div class="zn-about__container">
@@ -359,241 +325,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@100..900&family=Roboto:wght@400;500;600;700&family=Sora:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
 <style>
-/* ===== HERO REDEFINE (dipindahkan dari hero HTML) ===== */
-.hero,.hero__row,.hero__wrapper{position:relative}
-.hero{min-height:100dvh}
-.hero__wrapper{
-  left:50%;
-  margin-left:-50vw;
-  margin-right:-50vw;
-  width:100vw;
-}
-.hero__row{
-  border-radius:0 0 40% 10%;
-  height:100dvh;
-  isolation:isolate;
-  left:50%;
-  margin-left:-50vw;
-  margin-right:-50vw;
-  max-width:none;
-  overflow:clip;
-  right:50%;
-  width:100vw;
-  z-index:10;
-  background-image:
-    linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.15) 35%,rgba(0,0,0,.65) 100%),
-    var(--hero-bg, url("https://images.unsplash.com/photo-1718220216044-006f43e3a9b1?fm=jpg&q=80&w=2400&auto=format&fit=crop"));
-  background-size:cover;
-  background-position:center;
-}
-.hero__stage{
-  height:100%;
-  left:50%;
-  position:absolute;
-  top:0;
-  transform:translateX(-50%);
-  width:100vw;
-  z-index:0;
-}
-.hero__bg,.hero__next-video{
-  height:100%;
-  left:0;
-  object-fit:cover;
-  position:absolute;
-  top:0;
-  width:100%;
-}
-.hero__next-video{opacity:0}
-.hero__container{
-  height:100dvh;
-  position:relative;
-}
-.hero__content{
-  align-items:start;
-  background:transparent;
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  grid-template-rows:repeat(2,1fr);
-  height:100%;
-  position:static;
-  row-gap:20px;
-}
-.hero__copy{
-  align-items:start;
-  display:flex;
-  flex-direction:column;
-  grid-column:span 2;
-  justify-content:flex-end;
-  padding:0 24px 30px;
-  row-gap:15px;
-  z-index:3;
-}
-.hero__label{
-  color:#fff;
-  font-family:zentry,Impact,Arial Black,sans-serif;
-  font-weight:900;
-  font-size:clamp(34px,6.5vw,96px);
-  line-height:.85;
-  margin:0;
-  text-transform:uppercase;
-  letter-spacing:-.02em;
-}
-.hero__subtitle{
-  color:#fff;
-  font-family:robert,Arial,sans-serif;
-  font-size:clamp(11px,1vw,14px);
-  line-height:1.3;
-  max-width:220px;
-  margin:0;
-  position:absolute;
-  left:50%;
-  top:68%;
-  transform:translateX(-50%);
-  text-align:center;
-}
-.hero__tech{
-  position:absolute;
-  right:24px;
-  bottom:7%;
-  margin:0;
-  color:#fff;
-  font-family:"Poppins","Roboto",ui-sans-serif,sans-serif;
-  font-size:clamp(11px,1.1vw,15px);
-  font-weight:300;
-  letter-spacing:.42em;
-  text-transform:uppercase;
-  text-align:right;
-  z-index:3;
-  pointer-events:none;
-}
-.hero__tech--inside{
-  color:var(--title-color,#094356) !important;
-  z-index:0;
-}
-.hero__label--top,
-.hero__label--inside{
-  bottom:11%;
-  display:block;
-  pointer-events:none;
-  position:absolute;
-  right:24px;
-  margin:0;
-}
-.hero__label--top{
-  color:#fff !important;
-  z-index:3;
-}
-.hero__label--inside{
-  color:var(--title-color,#094356) !important;
-  z-index:0;
-}
-.hero__btn{
-  align-items:center;
-  background:#edff66;
-  border-radius:30px;
-  color:#fff;
-  display:inline-flex;
-  justify-content:center;
-  padding:12px 25px;
-  text-transform:uppercase;
-  transition:transform .3s cubic-bezier(.22,.61,.36,1);
-  will-change:transform;
-}
-.hero__btn:hover{transform:scale(1.04)}
-.hero__btn .btn__label{
-  align-items:center;
-  display:inline-grid;
-  justify-items:center;
-  line-height:1;
-  overflow:hidden;
-}
-.hero__btn .btn__alt,
-.hero__btn .btn__main{
-  grid-area:1/1;
-  transition:transform .45s cubic-bezier(.22,.61,.36,1);
-  white-space:nowrap;
-  will-change:transform;
-}
-.hero__btn .btn__main{transform:translateY(0)}
-.hero__btn .btn__alt{transform:translateY(120%)}
-.hero__btn:hover .btn__main{transform:translateY(-120%)}
-.hero__btn:hover .btn__alt{transform:translateY(0)}
-.hero__mini{
-  position:absolute;
-  left:50%;
-  top:50%;
-  transform:translate(-50%,-50%);
-  z-index:10;
-}
-.hero__mini-inner{
-  transform:scale(.5);
-  transition:transform .5s ease;
-}
-.hero__mini-video{
-  aspect-ratio:1;
-  border-radius:16px;
-  cursor:pointer;
-  height:100%;
-  max-height:256px;
-  max-width:256px;
-  object-fit:cover;
-  overflow:hidden;
-  transform:scale(1.5);
-  width:100%;
-}
-.hero__mini:hover .hero__mini-inner{transform:scale(.56)}
-@media (max-width: 991px) {
-  .hero__mini { display: none; }
-  .hero__copy { padding-top: 90px; }
-  .hero__label { font-size: clamp(32px,8vw,60px); }
-}
-@media (max-width: 600px) {
-  .hero { min-height: 52dvh; }
-  .hero__row {
-    height: 52dvh;
-    min-height: 340px;
-    border-radius: 0 0 25% 7%;
-    background-position: center 100%;
-  }
-  .hero__stage,
-  .hero__container { height: 52dvh; min-height: 340px; }
-  .hero__bg,
-  .hero__next-video { object-position: center 92%; }
-  .hero__copy { padding: 72px 18px 22px; }
-  .hero__label { font-size: clamp(28px, 8vw, 46px); }
-  .hero__label--top,
-  .hero__label--inside {
-    right: 18px;
-    bottom: 13%;
-  }
-  .hero__tech { right: 18px; bottom: 8%; }
-  .hero__subtitle { max-width: 200px; top: 62%; }
-}
-
-/* ===== DESKTOP: TEKNOLOGI lebih besar & Astabrata Teknologi digeser ke atas ===== */
-@media (min-width: 992px) {
-  .hero { min-height: 86dvh; }
-  .hero__row {
-    height: 86dvh;
-    background-position: center top;
-  }
-  .hero__container { height: 100%; }
-  .hero__bg,
-  .hero__next-video { object-position: center top; }
-
-  .hero {
-    --tech-size: clamp(16px, 1.6vw, 24px);
-    --tech-gap: 20px;
-  }
-  .hero__label--top,
-  .hero__label--inside { bottom: calc(5% + var(--tech-size) + var(--tech-gap)); }
-  .hero__tech {
-    bottom: 5%;
-    font-size: var(--tech-size);
-    line-height: 1;
-  }
-}
-
 /* ===== ZENTRY ABOUT ===== */
 .zn-about{
   position:relative;
@@ -603,7 +334,7 @@
   margin-right:-5vw;
   background:#fff;
   color:#094356;
-  padding-top:80px;
+  padding-top:24px;
 }
 .zn-about__container{
   align-items:center;
@@ -721,7 +452,7 @@
 @media (max-width:600px){
   .zn-about__caption{padding:0 20px 8vh;gap:10px}
   .zn-about__caption-eyebrow{font-size:11px}
-  .zn-about{padding-top:50px}
+  .zn-about{padding-top:20px}
   .zn-about__title{font-size:30px}
   .zn-about__eyebrow{font-size:12px}
   .zn-about__image{height:400px;width:290px}
@@ -742,7 +473,8 @@
 
     .page-wrapper {
         position: relative;
-        padding: 90px 5% 0;
+        /* Sejajar dengan padding navbar (logo) melalui --site-gutter: 5%. */
+        padding: 90px var(--site-gutter, 5%) 0;
         min-height: 100vh;
         width: 100%;
         max-width: 100%;
@@ -848,7 +580,7 @@
 
     #tim-kami { scroll-margin-top: 90px; }
 
-    /* ===== Tim Kami: card biasa, maksimal 3 kolom ===== */
+    /* ===== Tim Kami: maksimal 5 card per baris, sejajar dengan logo navbar ===== */
     .team-section {
         width: 100%;
         max-width: 100%;
@@ -869,12 +601,12 @@
 
     .th-card-wrapper {
         position: relative;
-        width: calc(100% + 10vw);
-        max-width: none;
-        margin-left: -5vw;
-        margin-right: -5vw;
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
         background: transparent;
-        padding: 56px 20px 72px;
+        /* Tidak memakai margin negatif agar sisi kiri/kanan sejajar dengan logo navbar. */
+        padding: 56px 0 72px;
         overflow: hidden;
         box-sizing: border-box;
     }
@@ -883,11 +615,12 @@
         position: relative;
         z-index: 5;
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 300px));
-        justify-content: center;
-        gap: 24px;
-        max-width: 972px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        width: 100%;
+        max-width: 100%;
+        gap: 18px;
         margin: 0 auto;
+        align-items: stretch;
     }
 
     /* ===== Tim Kami - gaya Card 3 ===== */
@@ -899,9 +632,10 @@
         position: relative;
         overflow: hidden;
         width: 100%;
-        max-width: 300px;
-        margin: 0 auto;
-        min-height: 382px;
+        max-width: none;
+        min-width: 0;
+        margin: 0;
+        min-height: 310px;
         text-align: center;
         border-radius: 25px;
         background: var(--tc-bg);
@@ -920,8 +654,8 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: 25px 0;
-        row-gap: 5px;
+        padding: 19px 0 15px;
+        row-gap: 4px;
         overflow: hidden;
     }
 
@@ -953,8 +687,8 @@
     .team-card-image {
         position: relative;
         z-index: 2;
-        width: 150px;
-        height: 150px;
+        width: clamp(88px, 8vw, 112px);
+        height: clamp(88px, 8vw, 112px);
         padding: 3px;
         border-radius: 50%;
         background: var(--tc-bg);
@@ -976,16 +710,16 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        min-height: 172px;
-        padding: 18px 14px;
+        min-height: 142px;
+        padding: 13px 10px 15px;
         background: var(--tc-bg);
     }
 
     .team-card-name {
         margin: 0;
         font-family: 'Google Sans Flex', 'Poppins', sans-serif;
-        font-size: 18px;
-        font-weight: 500;
+        font-size: clamp(14px, 1.15vw, 16px);
+        font-weight: 600;
         line-height: 1.35;
         color: var(--tc-ink);
         text-align: center;
@@ -995,7 +729,7 @@
     .team-card-role {
         margin: 7px 0 0;
         font-family: 'Google Sans Flex', 'Poppins', sans-serif;
-        font-size: 14px;
+        font-size: clamp(12px, .95vw, 13px);
         font-weight: 400;
         line-height: 1.5;
         color: var(--tc-muted);
@@ -1007,9 +741,9 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        gap: 9px;
+        gap: 7px;
         flex-wrap: wrap;
-        margin-top: 18px;
+        margin-top: 13px;
     }
 
     .team-card-sosmed {
@@ -1018,9 +752,9 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 34px;
-        height: 34px;
-        flex: 0 0 34px;
+        width: 29px;
+        height: 29px;
+        flex: 0 0 29px;
         border-radius: 50%;
         border: none;
         background: var(--sm-bg);
@@ -1036,7 +770,7 @@
     }
 
     .team-card-sosmed i {
-        font-size: 18px;
+        font-size: 16px;
         line-height: 1;
         color: inherit;
     }
@@ -1051,10 +785,18 @@
     .team-card-sosmed.brand-text-wa { --sm-bg: #25D366; --sm-fg: #fff; }
     .team-card-sosmed.brand-text-link { --sm-bg: var(--tc-accent); --sm-fg: #fff; }
 
-    @media (max-width: 1000px) {
+    /* Laptop kecil: 4 card per baris agar isi kartu tetap proporsional. */
+    @media (max-width: 1100px) {
         .team-grid {
-            grid-template-columns: repeat(2, minmax(0, 300px));
-            max-width: 624px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+    }
+
+    /* Tablet: 3 card per baris. */
+    @media (max-width: 900px) {
+        .team-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
         }
     }
 
@@ -1072,13 +814,16 @@
     }
 
     @media (max-width: 600px) {
-        /* Sembunyikan grid biasa, pakai baris scroll horizontal */
-        .team-grid { display: none; }
+        /* Mobile: gunakan grid biasa 2 kolom, tanpa scroll horizontal. */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
 
+        /* Markup baris mobile lama tidak digunakan lagi. */
         .team-mobile-rows {
-            display: flex;
-            flex-direction: column;
-            gap: 22px;
+            display: none !important;
         }
 
         .team-row {
@@ -1130,18 +875,75 @@
         .team-row .team-card:first-child { scroll-snap-align: start; }
         .team-row .team-card:last-child { scroll-snap-align: end; }
 
+        /* Kartu mobile dibuat lebih pendek dan proporsional agar tidak tampak lonjong. */
         .team-card {
-            min-height: 370px;
+            min-height: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            border-radius: 18px;
+        }
+
+        .team-card-image-content {
+            padding: 14px 0 10px;
+            flex: 0 0 auto;
+        }
+
+        .team-card-overlay {
+            border-radius: 18px 18px 0 18px;
         }
 
         .team-card-image {
-            width: 124px;
-            height: 124px;
+            width: 76px;
+            height: 76px;
+            padding: 3px;
         }
+
+        .team-card-img {
+            border-width: 3px;
+        }
+
+        .team-card-content {
+            min-height: 0;
+            flex: 1 1 auto;
+            padding: 10px 8px 12px;
+            justify-content: flex-start;
+        }
+
+        .team-card-name {
+            font-size: 13px;
+            line-height: 1.3;
+        }
+
+        .team-card-role {
+            margin-top: 5px;
+            font-size: 11px;
+            line-height: 1.35;
+        }
+
+        .team-card-sosmed-wrapper {
+            gap: 5px;
+            margin-top: 9px;
+        }
+
+        .team-card-sosmed {
+            width: 24px;
+            height: 24px;
+            flex: 0 0 24px;
+        }
+
+        .team-card-sosmed i { font-size: 14px; }
     }
 
     @media (max-width: 380px) {
-        .team-row .team-card { flex-basis: 84%; width: 84%; }
+        .team-grid { gap: 10px; }
+        .team-card { border-radius: 16px; }
+        .team-card-image-content { padding-top: 12px; }
+        .team-card-image { width: 68px; height: 68px; }
+        .team-card-content { padding: 9px 6px 10px; }
+        .team-card-name { font-size: 12px; }
+        .team-card-role { font-size: 10px; }
+        .team-card-sosmed { width: 22px; height: 22px; flex-basis: 22px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1171,7 +973,7 @@
     .gallery-inner {
         position: relative;
         z-index: 1; 
-        max-width: 1200px;
+        max-width: none;
         margin: 0 auto;
     }
 
@@ -1321,7 +1123,8 @@
         position: relative;
         align-self: start;
         min-width: 0;
-        height: 240px; 
+        /* Tinggi akhir dihitung dari rasio asli foto oleh JavaScript. */
+        height: 220px;
         margin: 0;
         overflow: hidden;
         border-radius: 16px;
@@ -1481,16 +1284,11 @@
         .about-header h1 { font-size: 2.2rem; }
         .page-wrapper { padding-top: 70px; }
 
-        /* Hero (bg gambar) ditarik naik supaya mepet ke header, tidak ada
-           celah putih di atasnya akibat padding-top .page-wrapper di atas. */
-        .hero { margin-top: -70px; }
-
         .th-card-wrapper {
-            width: calc(100% + 10vw);
-            max-width: none;
-            margin-left: -5vw;
-            margin-right: -5vw;
-            padding: 30px 15px 12px;
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            padding: 30px 0 12px;
             border-radius: 0;
         }
         .th-card-wrapper .section-heading { margin-bottom: 18px; }
@@ -1709,6 +1507,424 @@
     html[data-theme="dark"] .team-card-sosmed.brand-text-gh,
     html[data-theme="dark"] .team-card-sosmed.brand-text-x,
     html[data-theme="dark"] .team-card-sosmed.brand-text-tt { --sm-bg: #f2f5f4; --sm-fg: #111; }
+
+    /* Pastikan tombol/logo sosial media di kartu mobile benar-benar BULAT,
+       bukan oval akibat aturan ukuran dari CSS lain. */
+    @media (max-width: 600px) {
+        .team-card .team-card-sosmed-wrapper > .team-card-sosmed {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-sizing: border-box !important;
+            width: 26px !important;
+            min-width: 26px !important;
+            max-width: 26px !important;
+            height: 26px !important;
+            min-height: 26px !important;
+            max-height: 26px !important;
+            aspect-ratio: 1 / 1 !important;
+            flex: 0 0 26px !important;
+            padding: 0 !important;
+            border-radius: 50% !important;
+            line-height: 1 !important;
+        }
+
+        .team-card .team-card-sosmed-wrapper > .team-card-sosmed i {
+            display: block;
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        .team-card .team-card-sosmed-wrapper > .team-card-sosmed .team-card-sosmed-x {
+            display: block;
+            width: 13px;
+            height: 13px;
+            flex: 0 0 13px;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .team-card .team-card-sosmed-wrapper > .team-card-sosmed {
+            width: 24px !important;
+            min-width: 24px !important;
+            max-width: 24px !important;
+            height: 24px !important;
+            min-height: 24px !important;
+            max-height: 24px !important;
+            flex: 0 0 24px !important;
+        }
+    }
+
+
+    /* ===== PENYERAGAMAN UKURAN CARD TIM & GALERI ===== */
+    .team-grid {
+        grid-auto-rows: 1fr;
+        align-items: stretch;
+    }
+
+    .team-grid > .team-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 330px;
+    }
+
+    .team-grid > .team-card .team-card-image-content {
+        flex: 0 0 150px;
+        min-height: 150px;
+    }
+
+    .team-grid > .team-card .team-card-content {
+        flex: 1 1 auto;
+        min-height: 180px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .team-grid > .team-card .team-card-name,
+    .team-grid > .team-card .team-card-role {
+        display: -webkit-box;
+        width: 100%;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .team-grid > .team-card .team-card-name {
+        min-height: 2.7em;
+        -webkit-line-clamp: 2;
+    }
+
+    .team-grid > .team-card .team-card-role {
+        min-height: 2.7em;
+        -webkit-line-clamp: 2;
+    }
+
+    .team-grid > .team-card .team-card-sosmed-wrapper {
+        min-height: 29px;
+        margin-top: auto;
+        align-content: center;
+    }
+
+    .gallery-card {
+        align-self: stretch;
+    }
+
+    @media (max-width: 600px) {
+        .team-grid {
+            grid-auto-rows: 1fr;
+            align-items: stretch;
+        }
+
+        .team-grid > .team-card {
+            min-height: 270px;
+            height: 100%;
+        }
+
+        .team-grid > .team-card .team-card-image-content {
+            flex: 0 0 110px;
+            min-height: 110px;
+        }
+
+        .team-grid > .team-card .team-card-content {
+            flex: 1 1 auto;
+            min-height: 160px;
+        }
+
+        .team-grid > .team-card .team-card-name,
+        .team-grid > .team-card .team-card-role {
+            min-height: 2.6em;
+        }
+    }
+
+
+
+    /* ===== FIX CARD TIM KAMI MOBILE: proporsional dan sosial media tetap tampil ===== */
+    @media (max-width: 600px) {
+        .team-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: stretch;
+            gap: 12px;
+        }
+
+        .team-grid .team-card {
+            width: 100%;
+            min-width: 0;
+            min-height: 0;
+            height: 204px;
+            display: flex;
+            flex-direction: column;
+            border-radius: 16px;
+            aspect-ratio: auto;
+        }
+
+        .team-grid .team-card-image-content {
+            height: 80px;
+            min-height: 80px;
+            flex: 0 0 80px;
+            padding: 8px 0 6px;
+        }
+
+        .team-grid .team-card-overlay {
+            border-radius: 16px 16px 0 16px;
+        }
+
+        .team-grid .team-card-image {
+            width: 62px;
+            height: 62px;
+            flex: 0 0 62px;
+            padding: 2px;
+        }
+
+        .team-grid .team-card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-width: 3px;
+        }
+
+        .team-grid .team-card-content {
+            min-height: 0;
+            height: auto;
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 7px 6px 8px;
+            overflow: visible;
+        }
+
+        .team-grid .team-card-name {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            width: 100%;
+            min-height: 28px;
+            max-height: 28px;
+            font-size: 12px;
+            line-height: 1.2;
+        }
+
+        .team-grid .team-card-role {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            width: 100%;
+            min-height: 24px;
+            max-height: 24px;
+            margin-top: 2px;
+            font-size: 10px;
+            line-height: 1.2;
+        }
+
+        /* Jangan sembunyikan ikon sosial media pada tampilan mobile. */
+        .team-grid .team-card-sosmed-wrapper {
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            width: 100%;
+            min-height: 27px;
+            height: 27px;
+            flex: 0 0 27px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: nowrap;
+            gap: 5px;
+            margin-top: auto;
+            padding-top: 4px;
+            overflow: visible;
+        }
+
+        .team-grid .team-card-sosmed-wrapper > .team-card-sosmed {
+            display: inline-flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-sizing: border-box !important;
+            width: 24px !important;
+            min-width: 24px !important;
+            max-width: 24px !important;
+            height: 24px !important;
+            min-height: 24px !important;
+            max-height: 24px !important;
+            flex: 0 0 24px !important;
+            padding: 0 !important;
+            border-radius: 50% !important;
+            line-height: 1 !important;
+        }
+
+        .team-grid .team-card-sosmed i {
+            display: block;
+            font-size: 13px;
+            line-height: 1;
+        }
+
+        .team-grid .team-card-sosmed .team-card-sosmed-x {
+            display: block;
+            width: 13px;
+            height: 13px;
+            flex: 0 0 13px;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .team-grid { gap: 9px; }
+        .team-grid .team-card { height: 198px; border-radius: 14px; }
+        .team-grid .team-card-image-content {
+            height: 74px;
+            min-height: 74px;
+            flex-basis: 74px;
+            padding: 7px 0 5px;
+        }
+        .team-grid .team-card-overlay { border-radius: 14px 14px 0 14px; }
+        .team-grid .team-card-image { width: 58px; height: 58px; flex-basis: 58px; }
+        .team-grid .team-card-content { padding: 6px 5px 7px; }
+        .team-grid .team-card-name { font-size: 11px; min-height: 26px; max-height: 26px; }
+        .team-grid .team-card-role { font-size: 9px; min-height: 22px; max-height: 22px; }
+        .team-grid .team-card-sosmed-wrapper { min-height: 26px; height: 26px; flex-basis: 26px; gap: 4px; }
+        .team-grid .team-card-sosmed-wrapper > .team-card-sosmed {
+            width: 23px !important;
+            min-width: 23px !important;
+            max-width: 23px !important;
+            height: 23px !important;
+            min-height: 23px !important;
+            max-height: 23px !important;
+            flex-basis: 23px !important;
+        }
+    }
+
+
+
+    /* ===== FIX FINAL: LOGO SOSIAL MEDIA TIM WAJIB TERLIHAT DI MOBILE ===== */
+    @media (max-width: 600px) {
+        .team-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            grid-auto-rows: auto !important;
+            align-items: stretch !important;
+        }
+
+        .team-grid > .team-card {
+            display: flex !important;
+            flex-direction: column !important;
+            height: auto !important;
+            min-height: 210px !important;
+            overflow: hidden !important;
+        }
+
+        .team-grid > .team-card > .team-card-content {
+            position: relative !important;
+            z-index: 5 !important;
+            display: flex !important;
+            flex: 1 1 auto !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            width: 100% !important;
+            min-height: 0 !important;
+            height: auto !important;
+            padding: 7px 6px 10px !important;
+            overflow: visible !important;
+            box-sizing: border-box !important;
+        }
+
+        .team-grid > .team-card .team-card-name {
+            width: 100% !important;
+            min-height: 26px !important;
+            max-height: 28px !important;
+            margin: 0 !important;
+            overflow: hidden !important;
+            font-size: 11px !important;
+            line-height: 1.25 !important;
+        }
+
+        .team-grid > .team-card .team-card-role {
+            width: 100% !important;
+            min-height: 22px !important;
+            max-height: 24px !important;
+            margin: 3px 0 0 !important;
+            overflow: hidden !important;
+            font-size: 9px !important;
+            line-height: 1.25 !important;
+        }
+
+        /* Wrapper dipaksa terlihat dan tidak lagi terdorong keluar area card. */
+        .team-grid > .team-card .team-card-sosmed-wrapper {
+            position: relative !important;
+            z-index: 20 !important;
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            flex: 0 0 auto !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex-wrap: nowrap !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            min-height: 29px !important;
+            height: auto !important;
+            margin: 8px 0 0 !important;
+            padding: 0 !important;
+            gap: 6px !important;
+            overflow: visible !important;
+            transform: none !important;
+        }
+
+        .team-grid > .team-card .team-card-sosmed-wrapper > a.team-card-sosmed {
+            position: relative !important;
+            z-index: 21 !important;
+            display: inline-flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            flex: 0 0 25px !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 25px !important;
+            min-width: 25px !important;
+            max-width: 25px !important;
+            height: 25px !important;
+            min-height: 25px !important;
+            max-height: 25px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border-radius: 50% !important;
+            line-height: 1 !important;
+            text-decoration: none !important;
+            transform: none !important;
+        }
+
+        .team-grid > .team-card .team-card-sosmed-wrapper > a.team-card-sosmed i {
+            display: inline-block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            font-size: 14px !important;
+            line-height: 1 !important;
+            color: inherit !important;
+        }
+
+        .team-grid > .team-card .team-card-sosmed-wrapper > a.team-card-sosmed .team-card-sosmed-x {
+            display: block !important;
+            visibility: visible !important;
+            width: 13px !important;
+            height: 13px !important;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .team-grid > .team-card { min-height: 204px !important; }
+        .team-grid > .team-card .team-card-sosmed-wrapper { gap: 5px !important; }
+        .team-grid > .team-card .team-card-sosmed-wrapper > a.team-card-sosmed {
+            flex-basis: 23px !important;
+            width: 23px !important;
+            min-width: 23px !important;
+            max-width: 23px !important;
+            height: 23px !important;
+            min-height: 23px !important;
+            max-height: 23px !important;
+        }
+    }
+
 </style>
 @endpush
 
@@ -1720,193 +1936,49 @@
   if (typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") return;
   gsap.registerPlugin(ScrollTrigger);
 
-  const bgVideo = document.querySelector("#bg-video");
-  const currentVideo = document.querySelector("#current-video");
-  const nextVideo = document.querySelector("#next-video");
-  const miniClick = document.querySelector("#mini-click");
-  const heroRow = document.querySelector(".hero__row");
-  const clip = document.querySelector("#clip");
-  const mask = document.querySelector(".mask-clip-path");
-
-  const videos = [
-    @json(asset('files/hero-1.mp4')),
-    @json(asset('files/hero-2.mp4')),
-    @json(asset('files/hero-3.mp4')),
-    @json(asset('files/hero-4.mp4'))
-  ];
-
-  let currentIndex = 0;
-  let isAnimating = false;
-
-  const setVideo = (el, src) => {
-    if (!el) return;
-    if (el.src !== new URL(src, window.location.href).href) {
-      el.src = src;
-      el.load();
-    }
-    el.muted = true;
-    el.defaultMuted = true;
-    el.autoplay = true;
-    el.playsInline = true;
-    el.setAttribute("muted", "");
-    el.setAttribute("playsinline", "");
-    el.setAttribute("autoplay", "");
-    el.preload = "auto";
-  };
-
-  const playVideo = (el) => {
-    if (!el) return;
-    const run = () => el.play().catch(() => {});
-    run();
-    el.addEventListener("loadeddata", run, {once:true});
-    el.addEventListener("canplay", run, {once:true});
-  };
-
-  setVideo(bgVideo, videos[0]);
-  setVideo(currentVideo, videos[1]);
-  setVideo(nextVideo, videos[0]);
-
-  playVideo(bgVideo);
-  playVideo(currentVideo);
-
-  miniClick?.addEventListener("click", (event) => {
-    event.preventDefault();
-    if (isAnimating || window.matchMedia("(pointer: coarse)").matches) return;
-
-    isAnimating = true;
-    const nextIndex = (currentIndex + 1) % videos.length;
-    const previewSrc = videos[nextIndex];
-
-    setVideo(nextVideo, previewSrc);
-    playVideo(nextVideo);
-
-    gsap.timeline({
-      defaults: {ease:"power1.inOut"},
-      onComplete: () => {
-        currentIndex = nextIndex;
-
-        setVideo(currentVideo, videos[(currentIndex + 1) % videos.length]);
-        setVideo(bgVideo, videos[currentIndex]);
-        playVideo(currentVideo);
-        playVideo(bgVideo);
-
-        gsap.set(nextVideo, {
-          clearProps:"all",
-          opacity:0
-        });
-
-        isAnimating = false;
-      }
-    })
-    .set(nextVideo, {
-      opacity:1,
-      position:"absolute",
-      left:"50%",
-      top:"50%",
-      width:"16rem",
-      height:"16rem",
-      xPercent:-50,
-      yPercent:-50,
-      zIndex:2
-    })
-    .to(nextVideo, {
-      width:"100%",
-      height:"100%",
-      left:0,
-      top:0,
-      xPercent:0,
-      yPercent:0,
-      duration:1
-    })
-    .from(currentVideo, {
-      transformOrigin:"center center",
-      scale:0,
-      duration:1.2
-    }, 0);
-  });
-
-  if (heroRow) {
-    gsap.set(heroRow, {
-      clipPath:"polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
-      borderRadius:"0 0 0 0"
-    });
-
-    const isMobile = window.matchMedia("(max-width: 600px)");
-
-    gsap.to(heroRow, {
-      clipPath:"polygon(14% 0%, 72% 0%, 90% 90%, 0% 100%)",
-      borderRadius:"0 0 40% 10%",
-      ease:"power1.inOut",
-      scrollTrigger:{
-        trigger:heroRow,
-        start: () => isMobile.matches ? "top top" : "center center",
-        end: () => isMobile.matches ? "bottom 20%" : "bottom center",
-        scrub:true,
-        invalidateOnRefresh:true
-      }
-    });
-  }
-
-  if (clip && mask) {
-    gsap.timeline({
-      scrollTrigger:{
-        trigger:"#clip",
-        start:"top top",
-        scrub:0.5,
-        pin:true,
-        pinSpacing:true
-      }
-    }).to(mask, {
-      width:"100vw",
-      height:"100vh",
-      borderRadius:0,
-      ease:"none"
-    });
-  }
-
-  gsap.set(".hero__label", { y:60, opacity:0, scale:.98 });
-  gsap.set(".hero__btn", { y:18, opacity:0, scale:0 });
-
-  const heroIntro = gsap.timeline({
-    defaults:{ease:"power2.out"},
-    scrollTrigger:{ trigger:".hero", start:"top 85%", once:true }
-  });
-
-  heroIntro
-    .to(".hero__label", { y:0, opacity:1, scale:1, duration:.45, stagger:.09 }, 0)
-    .to(".hero__btn", { y:0, opacity:1, scale:1, duration:.38, ease:"back.out(1.5)" }, ">-0.13");
-
+  // Animasi gambar pada bagian Tentang Kami tetap dipertahankan.
   const znClip = document.querySelector("#znClip");
   const znMask = document.querySelector("#znMask");
   const znShade = document.querySelector("#znShade");
   const znCaptionItems = document.querySelectorAll("#znCaption > *");
-  
+
   if (znClip && znMask) {
     const znTl = gsap.timeline({
-      scrollTrigger:{
-        trigger:znClip,
-        start:"top top",
-        end:"+=150%",
-        scrub:0.5,
-        pin:true,
-        pinSpacing:true
+      scrollTrigger: {
+        trigger: znClip,
+        start: "top top",
+        end: "+=150%",
+        scrub: 0.5,
+        pin: true,
+        pinSpacing: true
       }
     });
 
-    znTl.to(znMask, { width:"100vw", height:"100vh", borderRadius:0, ease:"none", duration:2 });
+    znTl.to(znMask, {
+      width: "100vw",
+      height: "100vh",
+      borderRadius: 0,
+      ease: "none",
+      duration: 2
+    });
 
-    if (znShade) znTl.fromTo(znShade, { autoAlpha:0 }, { autoAlpha:1, ease:"none", duration:1 });
-    if (znCaptionItems.length) znTl.fromTo(znCaptionItems,
-      { autoAlpha:0, y:40 },
-      { autoAlpha:1, y:0, ease:"power2.out", duration:0.7, stagger:0.25 },
-      "<"
-    );
+    if (znShade) {
+      znTl.fromTo(znShade, { autoAlpha: 0 }, { autoAlpha: 1, ease: "none", duration: 1 });
+    }
+
+    if (znCaptionItems.length) {
+      znTl.fromTo(
+        znCaptionItems,
+        { autoAlpha: 0, y: 40 },
+        { autoAlpha: 1, y: 0, ease: "power2.out", duration: 0.7, stagger: 0.25 },
+        "<"
+      );
+    }
   }
 })();
 </script>
 <script>
-    /* Sinkronkan warna: eyebrow "Tentang Kami", filter galeri, dan teks hero layer ke-2
-       mengikuti warna judul (.zn-about__title), termasuk saat warnanya diubah. */
+    /* Sinkronkan warna eyebrow "Tentang Kami" dan filter galeri dengan judul. */
     (function () {
         var title = document.querySelector('.zn-about__title');
         if (!title) return;
@@ -2092,16 +2164,22 @@
         function layout() {
             const cs = getComputedStyle(grid);
             const rowH = parseFloat(cs.gridAutoRows) || 4;
-            const gap = parseFloat(cs.columnGap) || 0;
+            const rowGap = parseFloat(cs.rowGap) || 0;
 
             cards.forEach((card) => {
                 if (card.classList.contains('is-hidden')) return;
                 const w = card.offsetWidth;
                 if (!w) return;
-                const ratio = parseFloat(card.dataset.ratio) || 0.75;
-                const span = Math.max(1, Math.round((w * ratio + gap) / rowH));
+
+                // Gunakan rasio asli tiap foto: foto potret menjadi kartu tinggi,
+                // sedangkan foto lanskap tetap melebar. Nilai dibatasi agar
+                // foto panorama atau portrait yang sangat tinggi tetap rapi.
+                const ratio = parseFloat(card.dataset.ratio) || 0.78;
+                const targetHeight = Math.max(130, Math.round(w * ratio));
+                const span = Math.max(1, Math.ceil((targetHeight + rowGap) / (rowH + rowGap)));
+
                 card.style.gridRowEnd = 'span ' + span;
-                card.style.height = (span * rowH - gap) + 'px';
+                card.style.height = targetHeight + 'px';
             });
         }
 
@@ -2148,6 +2226,9 @@
         function onImageReady(card, img) {
             if (img.naturalWidth && img.naturalHeight) {
                 const raw = img.naturalHeight / img.naturalWidth;
+
+                // Rasio tinggi/lebar asli foto menentukan bentuk kartu.
+                // Ambang 1.05 menjaga foto yang hampir persegi tidak dianggap potret.
                 card.dataset.ratio = Math.min(1.6, Math.max(0.55, raw)).toFixed(4);
                 card.dataset.orientation = raw > 1.05 ? 'portrait' : 'landscape';
             }

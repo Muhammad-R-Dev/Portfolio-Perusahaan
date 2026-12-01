@@ -24,6 +24,8 @@
 @endphp
 <style>
     :root {
+        /* Jarak kiri-kanan yang SAMA dengan navbar & konten halaman */
+        --site-gutter: 5%;
         --ft-bg: {{ $__ftBgL }};
         --ft-bg-rgb: {{ $__footRgb($__ftBgL) }};
         --ft-text: {{ $__ftTxL }};
@@ -54,11 +56,11 @@
     background-repeat: no-repeat;
     background-position: right center;
     background-size: cover;
-    padding: 3.5rem 2rem;
+    padding: 3.5rem var(--site-gutter, 5%);
     font-family: 'Poppins', sans-serif;
 }
 .footer-cta-inner {
-    max-width: 1100px;
+    max-width: 100%;
     margin: 0 auto;
     display: flex;
     justify-content: space-between;
@@ -135,7 +137,7 @@
             url('https://images.unsplash.com/photo-1587702068694-a909ef4aa346?fm=jpg&q=80&w=1600&auto=format&fit=crop');
         background-position: center center;
         background-size: cover;
-        padding: 2.2rem 1.5rem;
+        padding: 2.2rem var(--site-gutter, 5%);
     }
     .footer-cta-inner {
         flex-direction: column;
@@ -168,7 +170,7 @@
 
 @media (max-width: 480px) {
     .footer-cta {
-        padding: 1.8rem 1.2rem;
+        padding: 1.8rem var(--site-gutter, 5%);
     }
     .footer-cta-text h3 {
         font-size: 1.1rem;
@@ -182,7 +184,7 @@
 .custom-footer {
     background-color: var(--ft-bg);
     color: rgba(var(--ft-text-rgb), 0.7);
-    padding: 3rem 2rem 2rem;
+    padding: 3rem var(--site-gutter, 5%) 2rem;
     font-family: 'Poppins', sans-serif;
     border-top: 1px solid rgba(79, 168, 181, 0.08);
     position: relative;
@@ -211,10 +213,10 @@
     pointer-events: none;
 }
 .footer-container {
-    max-width: 1100px;
+    max-width: 100%;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: 1.5fr 1fr 1fr;
+    grid-template-columns: 1.6fr 1fr 1.2fr;
     gap: 3rem;
     margin-bottom: 3rem;
     position: relative;
@@ -282,6 +284,8 @@
 .team-card-sosmed.brand-text-yt { --sm-bg: #FF0000; --sm-fg: #fff; }
 .team-card-sosmed.brand-text-tt { --sm-bg: #000000; --sm-fg: #fff; }
 .team-card-sosmed.brand-text-wa { --sm-bg: #25D366; --sm-fg: #fff; }
+.team-card-sosmed.brand-text-tg { --sm-bg: #2CA5E0; --sm-fg: #fff; }
+.team-card-sosmed.brand-text-pi { --sm-bg: #E60023; --sm-fg: #fff; }
 /* Link lain: ikut warna teks footer (otomatis cocok light/dark) */
 .team-card-sosmed.brand-text-link { --sm-bg: var(--ft-text); --sm-fg: var(--ft-bg); }
 
@@ -345,13 +349,13 @@ html[data-theme="dark"] .team-card-sosmed.brand-text-tt { --sm-bg: #f2f5f4; --sm
     flex-shrink: 0;
 }
 .footer-divider {
-    max-width: 1100px;
+    max-width: 100%;
     margin: 0 auto;
     border: none;
     border-top: 1px solid rgba(var(--ft-text-rgb), 0.06);
 }
 .footer-bottom {
-    max-width: 1100px;
+    max-width: 100%;
     margin: 0 auto;
     padding-top: 1.8rem;
     display: flex;
@@ -377,7 +381,7 @@ html[data-theme="dark"] .team-card-sosmed.brand-text-tt { --sm-bg: #f2f5f4; --sm
 
 @media (max-width: 768px) {
     .custom-footer {
-        padding: 2.5rem 1.5rem 1.5rem;
+        padding: 2.5rem var(--site-gutter, 5%) 1.5rem;
     }
     .footer-container {
         grid-template-columns: 1fr;
@@ -472,11 +476,11 @@ html[data-theme="dark"] .team-card-sosmed.brand-text-tt { --sm-bg: #f2f5f4; --sm
                         $__iconMap = [
                             'ig' => 'bxl-instagram', 'in' => 'bxl-linkedin-square', 'gh' => 'bxl-github',
                             'fb' => 'bxl-facebook-circle', 'x' => 'x-logo', 'yt' => 'bxl-youtube',
-                            'tt' => 'bxl-tiktok', 'wa' => 'bxl-whatsapp', 'link' => 'bx-link',
+                            'tt' => 'bxl-tiktok', 'wa' => 'bxl-whatsapp', 'tg' => 'bxl-telegram', 'pi' => 'bxl-pinterest', 'link' => 'bx-link',
                         ];
                         $__labelMap = [
                             'ig' => 'Instagram', 'in' => 'LinkedIn', 'gh' => 'GitHub', 'fb' => 'Facebook',
-                            'x' => 'X', 'yt' => 'YouTube', 'tt' => 'TikTok', 'wa' => 'WhatsApp', 'link' => 'Link',
+                            'x' => 'X', 'yt' => 'YouTube', 'tt' => 'TikTok', 'wa' => 'WhatsApp', 'tg' => 'Telegram', 'pi' => 'Pinterest', 'link' => 'Link',
                         ];
                     @endphp
                     @foreach($footerSocials as $social)
@@ -494,6 +498,8 @@ html[data-theme="dark"] .team-card-sosmed.brand-text-tt { --sm-bg: #f2f5f4; --sm
                             elseif (str_contains($__sk, 'youtube')) { $__sb = 'yt'; }
                             elseif (str_contains($__sk, 'tiktok')) { $__sb = 'tt'; }
                             elseif (str_contains($__sk, 'wa.me') || str_contains($__sk, 'whatsapp')) { $__sb = 'wa'; }
+                            elseif (str_contains($__sk, 'telegram')) { $__sb = 'tg'; }
+                            elseif (str_contains($__sk, 'pinterest')) { $__sb = 'pi'; }
 
                             // Ikon: pakai ikon dari setting hanya jika berawalan "bx", selain itu pakai ikon bawaan brand
                             $__customIcon = trim((string) ($social['icon'] ?? ''));

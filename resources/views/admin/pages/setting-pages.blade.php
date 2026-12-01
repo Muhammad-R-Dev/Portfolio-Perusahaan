@@ -782,9 +782,15 @@
 					</div>
 					<p class="sub">Pilih halaman, lihat hasilnya langsung di preview, lalu ubah teks dan warna untuk mode terang maupun gelap.</p>
 
+					@php
+						$activePage = old('active_page', session('active_page', array_key_first($defaults)));
+						if (! array_key_exists($activePage, $defaults)) {
+							$activePage = array_key_first($defaults);
+						}
+					@endphp
 					<div class="page-tabs" id="pageTabs">
 						@foreach($defaults as $key => $def)
-							<button type="button" class="page-tab {{ $loop->first ? 'active' : '' }}" data-page="{{ $key }}">{{ $def['label'] }}</button>
+							<button type="button" class="page-tab {{ $activePage === $key ? 'active' : '' }}" data-page="{{ $key }}">{{ $def['label'] }}</button>
 						@endforeach
 					</div>
 				</div>
@@ -794,10 +800,11 @@
 						<form id="pagesForm" method="POST" action="{{ route('admin.setting.pages.update') }}" enctype="multipart/form-data" data-mode="light" data-start-editing="{{ $errors->any() ? '1' : '0' }}">
 							@csrf
 							@method('PUT')
+							<input type="hidden" name="active_page" id="activePageInput" value="{{ $activePage }}">
 
 					@foreach($settings as $key => $ps)
 						@php $def = $defaults[$key]; @endphp
-						<div class="page-panel {{ $loop->first ? 'active' : '' }}"
+						<div class="page-panel {{ $activePage === $key ? 'active' : '' }}"
 							data-panel="{{ $key }}"
 							data-name="{{ $def['label'] }}"
 							data-default-title="{{ $def['title'] }}"
@@ -918,13 +925,13 @@
 							@endif
 							@endif
 
-							@if(in_array($key, ['blog', 'about', 'login']))
-@if(in_array($key, ['about', 'login']))
+							@if(in_array($key, ['blog', 'login']))
+@if($key === 'login')
 <div class="bg-pair">
 @endif
 <div class="bg-col">
 <div class="block-title">
-    <h4><i class='bx bx-image'></i> {{ $key === 'about' ? 'Background Hero Section' : ($key === 'login' ? 'Background Halaman Login' : 'Background Gambar') }}</h4>
+    <h4><i class='bx bx-image'></i> {{ $key === 'login' ? 'Background Halaman Login' : 'Background Gambar' }}</h4>
     <p>Gambar latar di bagian atas halaman {{ ucfirst($key) }}.</p>
 </div>
 @php $bgUrl = $ps->bgUrl(); @endphp
@@ -945,35 +952,39 @@
 								</div>
 </div>
 @if($key === 'blog')</div>@endif
-@if($key === 'about')
-<div class="bg-col">
-{{-- ===== BACKGROUND GAMBAR 2 (deskripsi Tentang Kami) ===== --}}
-@php $ps2 = \App\Models\PageSetting::for('about_desc'); $bgUrl2 = $ps2->bgUrl(); @endphp
-<div class="block-title">
-    <h4><i class='bx bx-image'></i> Background Deskripsi</h4>
-    <p>Gambar latar di bagian deskripsi Tentang Kami (gambar kedua di halaman About).</p>
-</div>
-<div class="media-uploader bg-uploader" data-key="about_desc">
-									<div class="media-upload-box is-locked is-empty" tabindex="0" role="button"
-										aria-label="Unggah background deskripsi About" data-ratio="16 / 9" data-size="1920 x 1080 px" data-crop-page="about_desc" data-crop-page="{{ $key }}"
-										data-existing-url="{{ $bgUrl2 ?? '' }}" data-existing-name="{{ $ps2->bg_image ? basename($ps2->bg_image) : '' }}">
-										<div class="media-preview"></div>
-										<button type="button" class="media-view-btn" title="Lihat preview" aria-label="Lihat preview"><i class='bx bx-show'></i></button>
-										<button type="button" class="media-clear-btn" title="Hapus gambar" aria-label="Hapus gambar"><i class='bx bx-x'></i></button>
-										<span class="upload-btn"><i class='bx bx-upload'></i> Upload Media</span>
-										<small>Crop otomatis mengikuti area tampilan frontend halaman ini. Maks. 3MB. Format JPG/PNG/WEBP.</small>
-									</div>
-									<input type="file" class="media-input" name="bg_image[about_desc]" accept="image/jpeg,image/png,image/webp" hidden>
-									<input type="hidden" class="media-remove" name="remove_bg_image[about_desc]" value="0">
-									<button type="button" class="btn-recrop" hidden><i class='bx bx-crop'></i> Crop Ulang</button>
-									<div class="file-error"></div>
-								</div>
-</div>
-@endif
 @if(in_array($key, ['about', 'login']))
 </div>
 @endif
 @endif
+
+
+                            @if($key === 'about')
+                                {{-- ===== BACKGROUND DESKRIPSI ABOUT ===== --}}
+                                <div class="bg-pair">
+                                    <div class="bg-col">
+                                        @php $ps2 = \App\Models\PageSetting::for('about_desc'); $bgUrl2 = $ps2->bgUrl(); @endphp
+                                        <div class="block-title">
+                                            <h4><i class='bx bx-image'></i> Background Deskripsi</h4>
+                                            <p>Gambar latar di bagian deskripsi Tentang Kami.</p>
+                                        </div>
+                                        <div class="media-uploader bg-uploader" data-key="about_desc">
+                                            <div class="media-upload-box is-locked is-empty" tabindex="0" role="button"
+                                                aria-label="Unggah background deskripsi About" data-ratio="16 / 9" data-size="1920 x 1080 px" data-crop-page="about_desc"
+                                                data-existing-url="{{ $bgUrl2 ?? '' }}" data-existing-name="{{ $ps2->bg_image ? basename($ps2->bg_image) : '' }}">
+                                                <div class="media-preview"></div>
+                                                <button type="button" class="media-view-btn" title="Lihat preview" aria-label="Lihat preview"><i class='bx bx-show'></i></button>
+                                                <button type="button" class="media-clear-btn" title="Hapus gambar" aria-label="Hapus gambar"><i class='bx bx-x'></i></button>
+                                                <span class="upload-btn"><i class='bx bx-upload'></i> Upload Media</span>
+                                                <small>Crop otomatis mengikuti area tampilan frontend halaman ini. Maks. 3MB. Format JPG/PNG/WEBP.</small>
+                                            </div>
+                                            <input type="file" class="media-input" name="bg_image[about_desc]" accept="image/jpeg,image/png,image/webp" hidden>
+                                            <input type="hidden" class="media-remove" name="remove_bg_image[about_desc]" value="0">
+                                            <button type="button" class="btn-recrop" hidden><i class='bx bx-crop'></i> Crop Ulang</button>
+                                            <div class="file-error"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
 
 							@if($key !== 'login')
 							{{-- ===== WARNA ===== --}}
@@ -1347,7 +1358,7 @@
 			}
 			eachBg(function (k, u) {
 				if (u.hasChanged(bgSnapshots[k])) {
-					changes.push('Background ' + ({ beranda: 'Hero Beranda', blog: 'Blog', about: 'Hero About', about_desc: 'Deskripsi About' }[k] || k) + ' — Gambar diubah');
+					changes.push('Background ' + ({ beranda: 'Hero Beranda', blog: 'Blog', about_desc: 'Deskripsi About' }[k] || k) + ' — Gambar diubah');
 				}
 			});
 			return changes;
@@ -1521,6 +1532,8 @@
 				document.querySelectorAll('.page-panel').forEach(function (p) { p.classList.remove('active'); });
 				btn.classList.add('active');
 				document.querySelector('.page-panel[data-panel="' + btn.dataset.page + '"]').classList.add('active');
+				var activePageInput = document.getElementById('activePageInput');
+				if (activePageInput) activePageInput.value = btn.dataset.page;
 				placePreview();
 				render();
 				syncActionsBar();

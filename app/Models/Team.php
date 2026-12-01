@@ -20,8 +20,17 @@ class Team extends Model
     ];
 
     /**
+     * Casting tipe data.
+     *
+     * Sosial media disimpan sebagai JSON di database
+     * dan otomatis dikembalikan menjadi array.
+     */
+    protected $casts = [
+        'sosial_media' => 'array',
+    ];
+
+    /**
      * URL foto anggota tim.
-     * Kalau belum upload foto, otomatis fallback ke image/profile.png (asset bawaan).
      */
     public function getFotoUrlAttribute(): string
     {
@@ -33,52 +42,80 @@ class Team extends Model
     }
 
     /**
-     * Ikon boxicons sesuai platform dari link sosial media.
+     * Mengambil host sosial media.
+     * Jika ada beberapa link, gunakan link pertama
+     * untuk accessor ikon dan label.
+     */
+    private function sosialMediaHost(): string
+    {
+        $socialMedia = $this->sosial_media;
+
+        if (is_array($socialMedia)) {
+            $socialMedia = $socialMedia[0] ?? '';
+        }
+
+        if (!is_string($socialMedia)) {
+            $socialMedia = '';
+        }
+
+        $host = parse_url(trim($socialMedia), PHP_URL_HOST) ?: '';
+
+        return strtolower(
+            preg_replace('/^www\./', '', $host)
+        );
+    }
+
+    /**
+     * Ikon Boxicons sesuai platform.
      */
     public function getSosialMediaIconAttribute(): string
     {
         $host = $this->sosialMediaHost();
 
         return match (true) {
-            str_contains($host, 'instagram')                     => 'bxl-instagram',
-            str_contains($host, 'linkedin')                      => 'bxl-linkedin',
-            str_contains($host, 'github')                        => 'bxl-github',
-            str_contains($host, 'facebook'), $host === 'fb.com'  => 'bxl-facebook',
-            str_contains($host, 'tiktok')                        => 'bxl-tiktok',
-            str_contains($host, 'youtube'), $host === 'youtu.be' => 'bxl-youtube',
-            str_contains($host, 'twitter'), $host === 'x.com'    => 'bxl-twitter',
-            str_contains($host, 'wa.me'), str_contains($host, 'whatsapp') => 'bxl-whatsapp',
-            default                                              => 'bx-link',
+            str_contains($host, 'instagram') => 'bxl-instagram',
+            str_contains($host, 'linkedin') => 'bxl-linkedin',
+            str_contains($host, 'github') => 'bxl-github',
+            str_contains($host, 'facebook'),
+            $host === 'fb.com' => 'bxl-facebook',
+            str_contains($host, 'tiktok') => 'bxl-tiktok',
+            str_contains($host, 'youtube'),
+            $host === 'youtu.be' => 'bxl-youtube',
+            str_contains($host, 'twitter'),
+            $host === 'x.com' => 'bxl-twitter',
+            str_contains($host, 'wa.me'),
+            str_contains($host, 'whatsapp') => 'bxl-whatsapp',
+            default => 'bx-link',
         };
     }
 
     /**
-     * Label singkat untuk ditampilkan (nama platform / domain).
+     * Label sosial media.
      */
     public function getSosialMediaLabelAttribute(): string
     {
         $host = $this->sosialMediaHost();
 
         return match (true) {
-            str_contains($host, 'instagram')                     => 'Instagram',
-            str_contains($host, 'linkedin')                      => 'LinkedIn',
-            str_contains($host, 'github')                        => 'GitHub',
-            str_contains($host, 'facebook'), $host === 'fb.com'  => 'Facebook',
-            str_contains($host, 'tiktok')                        => 'TikTok',
-            str_contains($host, 'youtube'), $host === 'youtu.be' => 'YouTube',
-            str_contains($host, 'twitter'), $host === 'x.com'    => 'X',
-            str_contains($host, 'wa.me'), str_contains($host, 'whatsapp') => 'WhatsApp',
-            default                                              => $host ?: 'Sosial Media',
+            str_contains($host, 'instagram') => 'Instagram',
+            str_contains($host, 'linkedin') => 'LinkedIn',
+            str_contains($host, 'github') => 'GitHub',
+            str_contains($host, 'facebook'),
+            $host === 'fb.com' => 'Facebook',
+            str_contains($host, 'tiktok') => 'TikTok',
+            str_contains($host, 'youtube'),
+            $host === 'youtu.be' => 'YouTube',
+            str_contains($host, 'twitter'),
+            $host === 'x.com' => 'X',
+            str_contains($host, 'wa.me'),
+            str_contains($host, 'whatsapp') => 'WhatsApp',
+            default => $host ?: 'Sosial Media',
         };
     }
 
-    private function sosialMediaHost(): string
-    {
-        $host = parse_url((string) $this->sosial_media, PHP_URL_HOST) ?: '';
-
-        return strtolower(preg_replace('/^www\./', '', $host));
-    }
-
+    /**
+     * Scope untuk mengambil anggota tim aktif.
+     */
     public function scopeAktif($query)
     {
         return $query->where('status', 'aktif');

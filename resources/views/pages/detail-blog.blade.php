@@ -62,7 +62,7 @@
         }
 
         .detail-shell {
-            max-width: 1200px;
+            max-width: none;
             margin: 0 auto;
             padding: 28px 5% 0;
         }
@@ -87,7 +87,7 @@
         /* DIUBAH: Lebar 100% dan padding kiri-kanan kecil supaya mepet ujung layar */
         .top-header-inner {
             width: 100%;
-            padding: 0 16px; 
+            padding: 0 var(--site-gutter, 5%); 
             height: 60px;
             display: flex;
             align-items: center;

@@ -1,8 +1,12 @@
+
 *.log
 .DS_Store
+
+# Environment
 .env
-.env.backup
-.env.production
+.env.*
+!.env.example
+
 .phpactor.json
 .phpunit.result.cache
 /.fleet
@@ -12,20 +16,38 @@
 /.vscode
 /.zed
 /auth.json
+
+# Dependencies
 /node_modules
+/vendor
+
+# Build
 /public/build
 /public/hot
+
+# Symbolic link storage
 /public/storage
+
+# Laravel runtime
 /storage/*.key
 /storage/pail
-/vendor
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/testing/*
+/storage/framework/views/*
+/storage/logs/*
+/bootstrap/cache/*
+
+# Other
 Homestead.json
 Homestead.yaml
 Thumbs.db
 *.zip
 Magang.zip
 
-# TAMBAHKAN KODE DI BAWAH INI:
-/storage/app/public/*
-!/storage/app/public/.gitkeep
-!/storage/app/public/**
+# Database SQLite dan SQL
+# Tidak perlu di-ignore, biarkan ikut ter-upload.
+
+# STORAGE PUBLIC
+# Jangan abaikan storage/app/public
+# Agar foto Blog, Galeri, Tim, dan Layanan ikut ter-upload.

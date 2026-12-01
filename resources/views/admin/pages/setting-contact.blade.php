@@ -186,6 +186,7 @@
 	body.dark #content main .brand-text-tt { color: #ffffff !important; }
 	#content main .brand-text-wa { color: #25D366 !important; }
 	#content main .brand-text-tg { color: #2ca5e0 !important; }
+	#content main .brand-text-pi { color: #E60023 !important; }
 	#content main .brand-text-link { color: var(--dark-grey) !important; }
 
 	#content main .btn-hapus-sosmed {
@@ -614,6 +615,8 @@
 @section('content')
 			@php
 				$setting = $setting ?? \App\Models\SiteSetting::first();
+				$socialLinksRaw = $setting->social_links ?? '';
+				if (is_array($socialLinksRaw)) $socialLinksRaw = json_encode($socialLinksRaw);
 			@endphp
 			@if(session('success'))
 				<div class="success-modal-overlay" id="successModal">
@@ -724,10 +727,11 @@
 									<div class="head sub">
 										<i class='bx bx-share-alt'></i>
 										<h3>Sosial Media</h3>
-										<p>Tambah link sosial media (maks. 5). URL otomatis terdeteksi platformnya.</p>
+										<p>Tambah link sosial media (maks. 10). Boleh lebih dari satu link untuk platform yang sama.</p>
 									</div>
 
 									{{-- Hidden inputs untuk masing-masing platform (dikosongkan dulu, diisi JS saat submit) --}}
+									<input type="hidden" name="social_links" id="hid_social_links" value="">
 									<input type="hidden" name="social_youtube"   id="hid_social_youtube"   value="">
 									<input type="hidden" name="social_facebook"  id="hid_social_facebook"  value="">
 									<input type="hidden" name="social_instagram" id="hid_social_instagram" value="">
@@ -737,6 +741,7 @@
 
 									{{-- Data awal dari DB --}}
 									<div id="socialInitData"
+										data-links="{{ old('social_links', $socialLinksRaw) }}"
 										data-youtube="{{ old('social_youtube',   $setting->social_youtube   ?? '') }}"
 										data-facebook="{{ old('social_facebook',  $setting->social_facebook  ?? '') }}"
 										data-instagram="{{ old('social_instagram', $setting->social_instagram ?? '') }}"
@@ -751,7 +756,7 @@
 									<button type="button" class="btn-add-social" id="btnAddSocial" disabled>
 										<i class='bx bx-plus'></i> Tambah Link Sosmed
 									</button>
-									<div class="social-counter" id="socialCounter">0 / 5 link ditambahkan</div>
+									<div class="social-counter" id="socialCounter">0 / 10 link ditambahkan</div>
 								</section>
 							</div>
 
@@ -852,6 +857,15 @@
 				event.preventDefault();
 				return;
 			}
+			// Link sosmed tidak valid / terlalu banyak -> batalkan simpan dan tampilkan pesan gagal
+			if (typeof validateSocial === 'function') {
+				const socialErr = validateSocial();
+				if (socialErr) {
+					event.preventDefault();
+					showFormError(socialErr);
+					return;
+				}
+			}
 			// Pastikan hidden inputs sosmed ter-update sebelum submit
 			if (typeof updateHiddenInputs === 'function') updateHiddenInputs();
 			// Field biasa harus aktif agar nilainya ikut terkirim ke Laravel.
@@ -933,7 +947,7 @@
 	updatePreview();
 
 	// ===== Sosial media: UI dinamis tambah / hapus (maks 5) =====
-	const MAX_SOCIAL = 5;
+	const MAX_SOCIAL = 10;
 
 	// Database platform: key = field DB, value = info platform
 	const PLATFORM_MAP = [
@@ -946,6 +960,7 @@
 		{ key: 'tiktok',    label: 'TikTok',     icon: 'bxl-tiktok',         brand: 'brand-text-tt', domains: ['tiktok.com'] },
 		{ key: 'whatsapp',  label: 'WhatsApp',   icon: 'bxl-whatsapp',       brand: 'brand-text-wa', domains: ['wa.me', 'whatsapp.com', 'api.whatsapp.com'] },
 		{ key: 'telegram',  label: 'Telegram',   icon: 'bxl-telegram',       brand: 'brand-text-tg', domains: ['t.me', 'telegram.me', 'telegram.org'] },
+		{ key: 'pinterest', label: 'Pinterest', icon: 'bxl-pinterest',      brand: 'brand-text-pi', domains: ['pinterest.com', 'pin.it'] },
 	];
 
 	// Link boleh tanpa https://
@@ -980,8 +995,29 @@
 	const socialInit    = document.getElementById('socialInitData');
 
 	// Ambil data awal dari DB
-	const KNOWN_KEYS = ['youtube','facebook','instagram','linkedin','twitter','github'];
+	const KNOWN_KEYS = ['youtube','facebook','instagram','linkedin','twitter','github']; // kolom lama (kompatibilitas)
+
+	function normalizeUrl(v) {
+		v = (v || '').trim();
+		if (!v) return '';
+		return /^https?:\/\//i.test(v) ? v : 'https://' + v;
+	}
+
 	function loadInitialSocial() {
+		// 1) Format baru: JSON daftar link
+		const raw = (socialInit.dataset.links || '').trim();
+		if (raw) {
+			try {
+				const arr = JSON.parse(raw);
+				if (Array.isArray(arr)) {
+					return arr
+						.map(x => (typeof x === 'string' ? x : (x && x.url) || '').trim())
+						.filter(Boolean)
+						.map(url => { const p = detectPlatform(url); return { key: p ? p.key : 'link', url: url }; });
+				}
+			} catch (e) {}
+		}
+		// 2) Fallback: kolom lama di database
 		const items = [];
 		for (const k of KNOWN_KEYS) {
 			const url = (socialInit.dataset[k] || '').trim();
@@ -992,16 +1028,44 @@
 	socialItems = loadInitialSocial();
 
 	function updateHiddenInputs() {
-		// Reset semua ke kosong
+		const clean = socialItems
+			.map(i => { const url = normalizeUrl(i.url); const p = detectPlatform(url); return { platform: p ? p.key : 'link', url: url }; })
+			.filter(i => i.url);
+
+		// Format baru: semua link (boleh platform sama)
+		const hidAll = document.getElementById('hid_social_links');
+		if (hidAll) hidAll.value = JSON.stringify(clean);
+
+		// Kolom lama: link pertama tiap platform
 		for (const k of KNOWN_KEYS) {
 			const el = document.getElementById('hid_social_' + k);
-			if (el) el.value = '';
+			if (!el) continue;
+			const first = clean.find(i => i.platform === k);
+			el.value = first ? first.url : '';
 		}
-		// Isi dari socialItems
-		for (const item of socialItems) {
-			const el = document.getElementById('hid_social_' + item.key);
-			if (el) el.value = item.url;
+	}
+
+	// Notifikasi gagal jika ada link yang tidak bisa ditambahkan
+	function validateSocial() {
+		const filled = socialItems.filter(i => (i.url || '').trim());
+		if (filled.length > MAX_SOCIAL) return 'Link tidak bisa ditambahkan: maksimal ' + MAX_SOCIAL + ' link.';
+		for (let i = 0; i < socialItems.length; i++) {
+			const v = (socialItems[i].url || '').trim();
+			if (v && !toUrl(v)) return 'Link tidak bisa ditambahkan: "' + v + '" bukan URL yang valid.';
 		}
+		return '';
+	}
+	function showFormError(msg) {
+		let box = document.getElementById('formErrorBox');
+		if (!box) {
+			box = document.createElement('div');
+			box.id = 'formErrorBox';
+			box.className = 'alert alert-error';
+			contactForm.parentNode.insertBefore(box, contactForm);
+		}
+		box.innerHTML = "<i class='bx bx-error-circle'></i><span></span>";
+		box.querySelector('span').textContent = msg;
+		box.scrollIntoView({ behavior: 'smooth', block: 'center' });
 	}
 
 	function renderSocial() {
@@ -1051,7 +1115,7 @@
 				const ic2 = p2 ? p2.icon  : 'bx-link';
 				const br2 = p2 ? p2.brand : 'brand-text-link';
 				if (prefixI) prefixI.className = 'bx ' + ic2 + ' platform-icon ' + br2;
-				socialItems[idx].key = p2 ? p2.key : '';
+				socialItems[idx].key = p2 ? p2.key : 'link';
 				updateHiddenInputs();
 			});
 
@@ -1246,4 +1310,4 @@
 		}
 	})();
 </script>
-@endpush
+@endpush.
